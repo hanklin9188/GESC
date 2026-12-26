@@ -11,7 +11,8 @@ Llama 3.2-3B · RTX 4080 SUPER 16 GB · 8,064 token prompt · BF16 · CUDA Graph
 ![Batch 8 全容量 Triton 基線與兩組壓縮的解碼及端到端吞吐](figures/measured-v3.svg)
 
 Batch 8、輸出 128 tokens。每筆依序 Prefill，八路同步解碼，暖身 5 次、正式 10 次取中位數。完整 SDPA 在這組顯存限制下 OOM，以下對照保留全部 KV 的 Triton 核心。
-\n[速度快照](evidence/v3/speed.csv) 收錄 29／36 組紀錄，含 26 組有效測量、2 組 OOM 與 1 組略過。Batch 8 的 512 token 壓縮組尚未納入。
+
+[速度快照](evidence/v3/speed.csv) 收錄 29／36 組紀錄，含 26 組有效測量、2 組 OOM 與 1 組略過。Batch 8 的 512 token 壓縮組尚未納入。
 
 | 方法 | KV GiB | 首 token 等待 | 解碼 tok/s | 端到端 tok/s |
 |---|---:|---:|---:|---:|
