@@ -35,7 +35,7 @@ Llama 3.2-3B base，RTX 4080 SUPER 16 GB，Batch 1，8,064 輸入與 128 輸出�
 
 ## 重現
 
-僅重畫首頁可執行 `python -m pip install matplotlib && python tools/figures.py`。GPU 實驗需要 Linux、Python 3.11、CUDA、支援 OpenMP 的 g++、授權模型和 WikiText-2 raw Arrow 資料。
+實驗圖的重建方式見 [LaTeX 圖集](figures/latex/)。GPU 實驗需要 Linux、Python 3.11、CUDA、支援 OpenMP 的 g++、授權模型和 WikiText-2 raw Arrow 資料。
 
 ```bash
 python -m pip install -r requirements.txt

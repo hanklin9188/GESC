@@ -1,0 +1,32 @@
+% Generated from evidence/*.csv by tools/paper.py. No external data needed.
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\definecolor{ink}{HTML}{172B45}
+\definecolor{muted}{HTML}{52677E}
+\definecolor{grid}{HTML}{DEE5EE}
+\definecolor{blue}{HTML}{22568B}
+\definecolor{berry}{HTML}{00786E}
+\definecolor{ochre}{HTML}{AA5912}
+\definecolor{slate}{HTML}{7491AF}
+\definecolor{tint}{HTML}{E1F4F0}
+\begin{document}
+\begin{tikzpicture}[text=ink,font=\small]
+\node[anchor=west,inner sep=0pt,font=\large] at (0.0000,4.8000) {\textcolor{berry}{\textbf{(a)}}\quad\textbf{Throughput (tokens/s)}};
+\node[anchor=west,inner sep=0pt,font=\large] at (9.4000,4.8000) {\textcolor{berry}{\textbf{(b)}}\quad\textbf{Perplexity increase (\%)}};
+\begin{axis}[at={(0.8cm,0)},anchor=south west,width=7.45cm,height=4.15cm,scale only axis,
+        xmin=.5,xmax=3.5,xtick={1,2,3},xticklabels={Full,Dual $4\times$,Dual $8\times$},axis lines=left,
+        axis line style={muted,-},ymajorgrids,grid style={grid},legend style={draw=none,at={(.03,.98)},anchor=north west,legend columns=2},ybar,bar width=15pt,ymin=0,ymax=110]
+\addplot[fill=blue,draw=none] coordinates {(1,38.1411) (2,50.7545) (3,54.6483)};
+\addplot[fill=berry,draw=none] coordinates {(1,47.5963) (2,72.6730) (3,80.5093)};
+\legend{End to end,Decode}
+\end{axis}
+\begin{axis}[at={(10.3cm,0)},anchor=south west,width=7.45cm,height=4.15cm,scale only axis,
+        xmin=.5,xmax=3.5,xtick={1,2,3},xticklabels={Full,Dual $4\times$,Dual $8\times$},axis lines=left,
+        axis line style={muted,-},ymajorgrids,grid style={grid},legend style={draw=none,at={(.03,.98)},anchor=north west,legend columns=2},ymin=-.6,ymax=12]
+            \addplot[berry,dashed,thick] coordinates {(.5,.5)(3.5,.5)};
+            \addlegendentry{0.5\% budget}
+            \addplot[blue,only marks,mark=*,thick,error bars/.cd,y dir=both,y explicit] coordinates {(1,0) (2,2.4840002558642422) += (0,1.8826093582634464) -= (0,1.3876428470913784) (3,6.748765356807061) += (0,3.637936502229895) -= (0,3.1372707226402587) };
+\end{axis}
+\end{tikzpicture}
+\end{document}

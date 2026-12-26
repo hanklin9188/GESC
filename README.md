@@ -6,9 +6,15 @@ Llama 3.2-3B · RTX 4080 SUPER 16 GB · 8,064 token prompt · BF16 · CUDA Graph
 
 [效能資料](evidence/v3/speed.csv) · [品質](evidence/v3/quality.csv) · [檢索](evidence/v3/retrieval.csv) · [研究歷程](HISTORY.md) · [實驗方法](docs/v4.md)
 
+![完整 Prefill、候選輸出誤差與跨層殘差譜](figures/main.svg)
+
+上排的 **V4 Direct** 比較兩組 KV 在注意力輸出空間的偏移，保留離完整輸出較近的一組。下排的 **V3 Mass-ID** 研究另一個問題，當總容量固定時，哪些層需要更多槽位？點雲和特徵值譜為示意，層號、有效維度與槽位數來自實測。 兩排是獨立實驗，Direct 推論時不估算維度。
+
+[用 draw.io 編輯](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fhanklin9188%2FGESC%2Fmain%2Ffigures%2Fmain.drawio) · [原始圖檔](figures/main.drawio) · [向量 PDF](figures/main.pdf) · [LaTeX 實驗圖集](figures/latex/)
+
 ## V3 實測｜解碼加速 72.3%，端到端仍受 Prefill 限制
 
-![Batch 8 全容量 Triton 基線與兩組壓縮的解碼及端到端吞吐](figures/measured-v3.svg)
+![Batch 8 全容量 Triton 基線與兩組壓縮的解碼及端到端吞吐](figures/measured-v3.png)
 
 Batch 8、輸出 128 tokens。每筆依序 Prefill，八路同步解碼，暖身 5 次、正式 10 次取中位數。完整 SDPA 在這組顯存限制下 OOM，以下對照保留全部 KV 的 Triton 核心。
 
@@ -24,13 +30,30 @@ Batch 8、輸出 128 tokens。每筆依序 Prefill，八路同步解碼，暖身
 
 品質另以 32 篇文件的 128 token 後綴及 64 題單數字檢索測量。全容量 Triton 的 KL 為 0.000584，檢索 64/64。Mass 的 KL 為 0.02541，檢索 54/64。14 組壓縮配置都未通過聯合品質門檻。
 
+## V3 消融｜把相同的 KV 容量移到殘差方向較多的層
+
+![28 層殘差有效維度與 KV 配額](figures/geometry.png)
+
+在 6 篇先導文件上，將壓縮與完整注意力輸出的殘差沿 query 軸置中。令 $\lambda_i$ 為殘差協方差的特徵值，以參與率 $d=(\sum_i\lambda_i)^2/\sum_i\lambda_i^2$ 衡量能量分布在多少個方向。它描述局部線性有效維度，無法直接推得整個模型的流形維度。
+
+每個 KV head 跨層共有 **56,448 個位置**。從維度最低的 9 層各移出 504 個位置，給最高的 9 層，其餘 10 層保持 2,016 個位置。第 1 層與第 27 層的有效維度分別為 1.93 和 4.73，對應 1,512 和 2,520 個位置。
+
+**固定容量下，KL 下降 2.61%**。32 篇測試文件上，Mass → Mass-ID 的 KL 從 0.025408 降至 0.024745，配對差的 95% bootstrap 區間為 [−0.001437, −0.000048]，未做多重比較校正。檢索只從 54/64 增至 55/64。這支持繼續研究容量分配，尚不足以宣稱解決了檢索損失。
+
+[逐層數值](evidence/v3/dimension.csv) · [配對差](evidence/v3/paired.csv) · [檢索](evidence/v3/retrieval.csv) · [維度計算](v3/selection.py)
+
 ## V4 Direct｜讓輸出誤差決定保留哪些 KV
+
+<details>
+<summary>展開可驗算的選擇範例</summary>
 
 ![每層完整 causal attention 後才挑選靜態 KV 頁面](figures/architecture-v4.svg)
 
 **為什麼要讀取 V？** 圖中兩組候選都保留首尾。B 的遺失質量平方均值較低（0.264 對 0.312），但加入圖中的 Value 後，B 的輸出均方誤差反而較高（0.712 對 0.323）。Direct 因此保留 A。這是可驗算的反例。[驗算圖例](tools/check_figure.py)
 
-[在 draw.io 編輯主圖](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fhanklin9188%2FGESC%2Fmain%2Ffigures%2Farchitecture-v4.drawio) · [下載原始圖檔](figures/architecture-v4.drawio) · [SVG](figures/architecture-v4.svg)
+[在 draw.io 編輯算例](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fhanklin9188%2FGESC%2Fmain%2Ffigures%2Farchitecture-v4.drawio) · [下載原始圖檔](figures/architecture-v4.drawio) · [SVG](figures/architecture-v4.svg)
+
+</details>
 
 舊版分段建立快取，後一段會讀到前一段已壓縮的歷史。V4 先讓每層以完整上下文算出 Prefill 輸出，再從同層 KV 選出供解碼使用的位置。這消除了第二段 Prefill 對已壓縮歷史的依賴。完整序列的暫存峰值可能增加，需以 GPU 實測確認。
 
@@ -41,6 +64,8 @@ S^*=\arg\min_{S\in\{A,B\}}\frac{1}{J}\left\|(P_S-P)V\right\|_F^2
 $$
 
 ### 第一層診斷｜6 篇 pilot 文件，CPU FP32
+
+![第一層六篇文件的保留查詢誤差](figures/diagnostics.png)
 
 | 每個 head 保留 2,016 個位置 | 選擇用 query ↓ | 未參與選擇的 query ↓ |
 |---|---:|---:|
@@ -54,10 +79,11 @@ $$
 
 ## 執行
 
-準備 [模型與 V3 輸入](docs/v4.md) 後執行。只重畫上方圖表可直接使用已提交的 CSV。
+只需重畫實驗圖時，依 [LaTeX 圖集](figures/latex/) 安裝依賴後執行 `python tools/paper.py`，無需 GPU。
+
+準備 [模型與 V3 輸入](docs/v4.md) 後執行。
 
 ```bash
-python tools/paper.py
 ./v4.sh full verify
 ./v4.sh full
 ```

@@ -1,0 +1,25 @@
+% Generated from evidence/*.csv by tools/paper.py. No external data needed.
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\definecolor{ink}{HTML}{172B45}
+\definecolor{muted}{HTML}{52677E}
+\definecolor{grid}{HTML}{DEE5EE}
+\definecolor{blue}{HTML}{22568B}
+\definecolor{berry}{HTML}{00786E}
+\definecolor{ochre}{HTML}{AA5912}
+\definecolor{slate}{HTML}{7491AF}
+\definecolor{tint}{HTML}{E1F4F0}
+\begin{document}
+\begin{tikzpicture}[text=ink,font=\small]
+\node[anchor=west,inner sep=0pt,font=\large] at (0.0000,4.6000) {\textcolor{berry}{\textbf{(a)}}\quad\textbf{Layer 1 $\cdot$ held-out attention error ($10^{-3}$ MSE)}};
+\begin{axis}[width=16.6cm,height=4cm,scale only axis,axis lines=left,axis line style={muted,-},
+    ymajorgrids,grid style={grid},xmin=0.5,xmax=6.5,ymin=0.5,xtick={1,...,6},xlabel={Pilot document},
+    legend style={draw=none,at={(1,.99)},anchor=north east,legend columns=3},ymax=1.626281056087464 ]
+\addplot[only marks,mark size=2.5pt,slate,mark=triangle*] coordinates {(0.9,1.250985) (1.9,1.024654) (2.9,0.775286) (3.9,0.684148) (4.9,0.975193) (5.9,0.858050)};
+\addplot[only marks,mark size=2.5pt,blue,mark=square*] coordinates {(1.0,1.027903) (2.0,0.915642) (3.0,0.736293) (4.0,0.722733) (5.0,0.801555) (6.0,0.814111)};
+\addplot[only marks,mark size=2.5pt,berry,mark=*] coordinates {(1.1,1.022918) (2.1,0.898216) (3.1,0.724575) (4.1,0.669739) (5.1,0.793555) (6.1,0.808466)};
+\legend{Mass,V4,Direct}
+\end{axis}
+\end{tikzpicture}
+\end{document}
