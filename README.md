@@ -28,6 +28,8 @@ Batch 8、輸出 128 tokens。每筆依序 Prefill，八路同步解碼，暖身
 
 ![每層完整 causal attention 後才挑選靜態 KV 頁面](figures/architecture-v4.svg)
 
+圖中用三個 query 和五個位置示範選擇規則。固定保留首尾，總質量法選 K1，第三個 query 卻遺失 0.85 的注意力質量。改選 K2 後，三個 query 的平均平方損失從 0.312 降至 0.264。這是示例矩陣的計算值。 [驗算圖例](tools/check_figure.py)
+
 [在 draw.io 編輯主圖](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fhanklin9188%2FGESC%2Fmain%2Ffigures%2Farchitecture-v4.drawio) · [下載原始圖檔](figures/architecture-v4.drawio) · [SVG](figures/architecture-v4.svg)
 
 舊版分段建立快取，後一段會讀到前一段已壓縮的歷史。V4 先讓每層以完整上下文算出 Prefill 輸出，再從同層 KV 選出供解碼使用的位置。這消除了第二段 Prefill 對已壓縮歷史的依賴。完整序列的暫存峰值可能增加，需以 GPU 實測確認。
