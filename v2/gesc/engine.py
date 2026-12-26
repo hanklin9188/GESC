@@ -188,13 +188,14 @@ class Engine:
             return self.pages[i].attention(q, k, v, step, self.opt.method)
         if self.observer:
             self.observer(i, q, k, v)
+        self.active_layer = i
         old = self.hist[i]
         pool = append(old, k, v)
         self.peak_payload = max(self.peak_payload, self.live + pool.bytes())
         weighted = (
             old is not None
             and self.mode == "B"
-            and self.position > self.opt.m
+            and self.position > getattr(self, "budgets", {}).get(i, self.opt.m)
             and self.opt.method not in ("full", "biased", "recent")
         )
         y = attend(q, pool.k, pool.v, pool.n if weighted else None)
@@ -243,6 +244,7 @@ class Engine:
 
     def freeze(self):
         for i, x in enumerate(self.hist):
+            self.active_layer = i
             if self.mode == "A":
                 x = self.compress(x, self.recent[i])
             if (
@@ -270,7 +272,7 @@ class Engine:
         if self.opt.method in ("full", "biased"):
             raise ValueError("full reference needs reserve >= decode length")
         before = sync(self.device)
-        for page in self.pages:
+        for self.active_layer, page in enumerate(self.pages):
             q = page.tailq.roll(-(self.reserve % page.tailq.size(2)), 2)
             pool = self.compress(Pool(page.k, page.v, page.count), q)
             if pool.k.size(2) != page.m:

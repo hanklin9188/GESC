@@ -1,51 +1,52 @@
 # GESC
-**Budgeted Hierarchical KV Compression with Additive Attention Error Bounds**
 
-給定固定的 KV 槽位，哪些歷史 token 可以合併？GESC 用可見的 Query 估計合併對 Attention 輸出的影響，再在樹上求解保留哪些群組。研究的核心是檢驗**局部誤差能否預測整個模型的品質**。
+**壓縮 KV Cache 能加快解碼。要讓使用者更早拿到完整回答，還得算進挑選 KV 的時間。**
 
-[研究規格](v2/docs/research.md) · [演算法與量測](v2/docs/protocol.md) · [失效案例與推導](docs/GESC-problem-analysis.md) · [數據](evidence/)
+Llama 3.2-3B · RTX 4080 SUPER 16 GB · 8,064 token prompt · BF16 · CUDA Graph
 
-![同後端吞吐與 PPL 代價](figures/results.png)
+[效能資料](evidence/v3/speed.csv) · [品質](evidence/v3/quality.csv) · [檢索](evidence/v3/retrieval.csv) · [研究歷程](HISTORY.md) · [實驗方法](docs/v4.md)
 
-## 8K 實測結果
+## V3 實測｜解碼加速 72.3%，端到端仍受 Prefill 限制
 
-Llama 3.2-3B base，RTX 4080 SUPER 16 GB，Batch 1，8,064 輸入與 128 輸出。壓縮組在 Prefill 後執行一次合併（Mode A）。速度使用 CUDA Graph，預熱 2 次後取 5 次中位數。品質使用 8 個 WikiText-2 驗證樣本，誤差棒取自品質表的重抽樣區間。
+![Batch 8 全容量 Triton 基線與兩組壓縮的解碼及端到端吞吐](figures/measured-v3.svg)
 
-| KV 配置 | 端到端 tok/s | Decode tok/s | PPL | 相對 PPL | KL |
-|---|---:|---:|---:|---:|---:|
-| 完整 KV | 38.14 | 47.60 | 7.9222 | — | 0 |
-| Dual 4× | 50.75 | 72.67 | 8.1190 | +2.48% | 0.03237 |
-| Dual 8× | 54.65 | 80.51 | 8.4568 | +6.75% | 0.08759 |
+Batch 8、輸出 128 tokens。每筆依序 Prefill，八路同步解碼，暖身 5 次、正式 10 次取中位數。完整 SDPA 在這組顯存限制下 OOM，以下對照保留全部 KV 的 Triton 核心。
+\n[速度快照](evidence/v3/speed.csv) 收錄 29／36 組紀錄，含 26 組有效測量、2 組 OOM 與 1 組略過。Batch 8 的 512 token 壓縮組尚未納入。
 
-**8× 的 Decode 加速約 69%，兩種壓縮率都超過 0.5% 的 PPL 預算。** 速度對照是同後端未壓縮的 biased kernel，品質對照是完整 BF16。4× 和 8× 表示歷史 KV 的目標槽位縮減倍數，索引、計數和工作區仍占用顯存。原始 BF16 CUDA Graph 在另一套固定批次測試達 60.16 tok/s，仍高於這裡的 54.65。
+| 方法 | KV GiB | 首 token 等待 | 解碼 tok/s | 端到端 tok/s |
+|---|---:|---:|---:|---:|
+| 全容量 Triton | 7.19 | **5.48 s** | 294.01 | **114.59** |
+| Mass | **1.94** | 23.87 s | 506.52 | 39.57 |
+| Snap | **1.94** | 24.04 s | **506.89** | 39.32 |
 
-[速度含壓縮成本](evidence/speed.csv) · [各方法品質](evidence/quality.csv) · [逐筆品質](evidence/E6-quality.csv)
+**長輸出能攤平前處理成本。** Batch 1、輸出 512 tokens 時，Mass 達到 **51.29 tok/s**，較原始 BF16 SDPA 的 21.20 快 2.42×，較全容量 Triton 的 44.68 快 14.8%。後者更能分離壓縮本身的效益。
 
-## 從合併誤差到模型輸出
+品質另以 32 篇文件的 128 token 後綴及 64 題單數字檢索測量。全容量 Triton 的 KL 為 0.000584，檢索 64/64。Mass 的 KL 為 0.02541，檢索 54/64。14 組壓縮配置都未通過聯合品質門檻。
 
-![從 Query 取樣、合併評分、預算分配到 Attention 執行](figures/architecture.svg)
+## V4 設計｜讓壓縮只影響之後的解碼
 
-1. **估計單次合併代價。** 根據近期 Query，分別估計 Attention 權重和 Value 表示的誤差。[8K 局部實驗](evidence/E1.csv) 每種方法有 216 筆紀錄，平均 Spearman 相關係數為 Key cosine 0.312、Attention mass 0.967、GESC 上界 0.981、Mix 0.990。
-2. **在固定預算下切分樹。** 以 Exact 動態規劃提供小規模對照，Dual 用對偶價格選擇切分，再修正槽位數。每組保留加權 K、V，並以群組大小的對數修正 Attention 分數。[核心程式](v2/gesc/)
-3. **檢驗未來查詢。** [固定歷史 4× 測試](evidence/heldout.csv) 的 27 組 Dual 配置都出現無法區分風險的延伸上界。在分塊壓縮 Mode B 的 4× 測試，Snap 的 KL 為 0.01449，優於 Dual 的 0.03333。局部排序目前不足以保證最終 logits 品質。
+![每層完整 causal attention 後才挑選靜態 KV 頁面](figures/architecture-v4.svg)
 
-## 與 URTC 結合
+[在 draw.io 編輯主圖](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fhanklin9188%2FGESC%2Fmain%2Ffigures%2Farchitecture-v4.drawio) · [下載原始圖檔](figures/architecture-v4.drawio) · [SVG](figures/architecture-v4.svg)
 
-[聯合實驗](evidence/joint.csv) 另用共用後端做消融。Batch 8 保留 7,168 槽位且保護開頭 token 時，匹配的 BF16 對照為 97.52 tok/s，單用 GESC 為 108.33，合併權重量化為 109.11。後兩者的穩健 KL 分別為 0.00322 和 0.00326，均超過 0.002。這項結果限制了目前可以主張的部署收益。
+舊版分段建立快取，後一段會讀到前一段已壓縮的歷史。V4 先讓每層以完整上下文算出 Prefill 輸出，再從同層 KV 選出供解碼使用的位置。這消除了第二段 Prefill 對已壓縮歷史的依賴。完整序列的暫存峰值可能增加，需以 GPU 實測確認。
 
-## 重現
+對每個探測 query，令 $p_{ji}$ 為因果遮罩後的注意力機率。給定容量 $m$，希望減少各 query 遺失的機率質量。
 
-僅重畫首頁可執行 `python -m pip install matplotlib && python tools/figures.py`。GPU 實驗需要 Linux、Python 3.11、CUDA、支援 OpenMP 的 g++、授權模型和 WikiText-2 raw Arrow 資料。
+$$
+\min_{|S|=m}\;\frac{1}{J}\sum_{j=1}^{J}\left(1-\sum_{i\in S}p_{ji}\right)^2
+$$
+
+[選擇器](v4/engine.py) 比較兩個候選集合，只在此目標改善時替換。這個保證限於已觀測的 query。最終 KL、檢索與首 token 等待分開驗收。**V4 正式 GPU 數據待測。**
+
+## 執行
+
+準備 [模型與 V3 輸入](docs/v4.md) 後執行。只重畫上方圖表可直接使用已提交的 CSV。
 
 ```bash
-python -m pip install -r requirements.txt
-export PY="$(command -v python)" PLOT_PY="$(command -v python)"
-export LARGE=/absolute/path/to/Llama-3.2-3B
-export DATA=/absolute/path/to/wikitext-arrow-directory
-mkdir -p v2/models
-ln -s "$LARGE" v2/models/Llama-3.2-3B
-./run.sh verify
-./run.sh all
+python tools/paper.py
+./v4.sh full verify
+./v4.sh full
 ```
 
-報表在 `results/llama-all/index.html`。獨立執行會從 WikiText-2 validation 產生輸入。若同層有已設定的 [URTC](https://github.com/hanklin9188/URTC)，可改用 `./pipeline.sh` 依序執行兩個專案與聯合消融。詳見 [執行指南](GUIDE.md)。本次 Nsight Compute 計數器存取受限，[狀態紀錄](evidence/profile.json) 保留於資料夾內。
+報告在 `results/v4/full/index.html`。與 [PairPrompt](https://github.com/hanklin9188/PairPrompt) 並排安裝時，可用 `./both-v4.sh full` 依序執行兩項獨立研究。

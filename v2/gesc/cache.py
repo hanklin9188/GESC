@@ -29,6 +29,9 @@ class Options:
     tile: int = 0
     topology: str = "time"
     last: bool = False
+    keep: float = 0.5
+    rank: str = "snap"
+    seed: int = 817
 
 
 def append(old, k, v):
@@ -56,6 +59,9 @@ def compact(pool, q, opt, *, audit=False):
         return pool, None
     if opt.w < 1 or opt.sink < 0 or opt.m <= opt.sink + opt.w:
         raise ValueError("protected set exhausts budget")
+    if opt.method == "hybrid":
+        from .hybrid import hybrid
+        return hybrid(pool,q,opt,audit)[0],None
     if opt.method == "recent":
         return Pool(*(x[:, :, -opt.m :].contiguous() for x in pool)), None
     if audit:
