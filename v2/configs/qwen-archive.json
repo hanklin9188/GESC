@@ -1,0 +1,8 @@
+{
+ "model":"~/huggingface/Qwen3-0.6B","seed":817,"lengths":[4096,8192],"ratios":[4,8],"batches":[1],
+ "chunk":4096,"window":64,"p":8,"iterations":12,"tile":64,"reserve":128,"output":128,
+ "probes":[1,4,8,16,32],"risk":[0,0.25,1],"layers":[0,13,27],"rounds":[1,2,4,8],
+ "probe_retrieval":true,"warmup":10,"repeats":30,"samples":8,"future":32,"trace_samples":3,
+ "graphs":[false,true],"methods":["full","biased","recent","uniform","key","exact","dual","sink4","snap","cosine"],
+ "modes":["A","B"]
+}

@@ -1,0 +1,14 @@
+
+__pycache__/
+*.pyc
+*.so
+build/
+.venv/
+.ruff_cache/
+/results/
+/artifacts/
+models/
+*.pt
+*.safetensors
+*.arrow
+.env

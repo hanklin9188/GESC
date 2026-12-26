@@ -1,0 +1,8 @@
+{
+ "models":["tiny"],"lengths":[256,512],"batches":[1],"ratios":[8,16],
+ "chunk":64,"window":4,"tile":64,"output":5,"warmup":0,"repeats":1,
+ "backend":"sdpa","graph":false,"device":"cpu","seed":17,
+ "methods":["full","gesc","int8","fp8","snap-ref","pyramid-ref","merge-ref","kivi2-ref","kivi4-ref"],
+ "ablate":["quadratic","shared","iso","finite","pre","post","naive","random","uniform","global","posthoc"],
+ "tasks":["needle","tracking","turns","random-ppl"],"samples":2,"probe":true
+}

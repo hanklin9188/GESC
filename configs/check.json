@@ -1,0 +1,7 @@
+{
+ "models":["meta-llama/Llama-3.2-3B-Instruct"],"lengths":[1024],"batches":[1],"ratios":[8,16],
+ "chunk":512,"window":32,"tile":256,"output":16,"warmup":1,"repeats":3,
+ "backend":"fa2","graph":true,"device":"cuda","seed":17,
+ "methods":["full","gesc","sink4","triton","int8"],
+ "ablate":[],"tasks":["needle","turns","wikitext"],"samples":1,"probe":true
+}

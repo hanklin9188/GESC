@@ -1,0 +1,8 @@
+{
+ "models":["meta-llama/Llama-3.1-8B-Instruct","Qwen/Qwen2.5-7B-Instruct","Qwen/Qwen3-8B"],"lengths":[16384,32768,65536,131072],"batches":[1,4,8,16],"ratios":[8,16],
+ "chunk":4096,"window":64,"tile":256,"output":128,"warmup":2,"repeats":5,
+ "backend":"fa2","graph":true,"device":"cuda","seed":17,
+ "methods":["full","gesc","int8","fp8","snap-ref","pyramid-ref","merge-ref","kivi2-ref","kivi4-ref","triton"],
+ "ablate":["quadratic","shared","iso","finite","pre","post","naive","random","uniform","global","posthoc","mass"],
+ "tasks":["needle","tracking","turns","wikitext","pg19","longbench","ruler-vt","ruler-multi","code","math","dialogue"],"samples":0,"probe":true
+}

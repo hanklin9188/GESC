@@ -1,0 +1,8 @@
+{
+ "models":["meta-llama/Llama-3.2-3B-Instruct"],"lengths":[4096,8192],"batches":[1],"ratios":[8,16],
+ "chunk":2048,"window":64,"tile":256,"output":32,"warmup":1,"repeats":3,
+ "backend":"fa2","graph":true,"device":"cuda","seed":17,
+ "methods":["full","triton","gesc","sink4","int8","fp8","snap-ref","pyramid-ref","merge-ref","kivi2-ref","kivi4-ref"],
+ "ablate":["quadratic","shared","iso","finite","pre","post","naive","random","uniform","global","posthoc"],
+ "tasks":["needle","tracking","turns","wikitext"],"samples":3,"probe":true
+}
