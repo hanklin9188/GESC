@@ -1,6 +1,6 @@
 import torch as t
 from transformers import LlamaConfig, LlamaForCausalLM
-from .engine import choose, Projection
+from .engine import choose, Projection, output_error
 from v3.data import ROOT, read
 
 
@@ -19,6 +19,18 @@ def check():
         )
 
     assert (loss(True) <= loss(False) + 1e-5).all()
+    values = t.randn(10, 96, 16)
+    ids = [choose(p, 32, 4, 8, flag) for flag in (False, True)] + [
+        choose(p, 32, 4, 8, values=values)
+    ]
+    errors = output_error(p, values, ids)
+    for j, index in enumerate(ids):
+        att = p.gather(2, index[:, None].expand(-1, 16, -1))
+        y = (att / att.sum(-1, keepdim=True)) @ values.gather(
+            1, index[..., None].expand(-1, -1, 16)
+        )
+        t.testing.assert_close(errors[:, j], (y - p @ values).square().sum(-1).mean(1))
+    assert (errors[:, 2] <= errors[:, :2].amin(1) + 1e-5).all()
     net = LlamaForCausalLM(
         LlamaConfig(
             hidden_size=64,
@@ -36,7 +48,7 @@ def check():
     )
     ids = t.randint(128, (8, 96))
     for b in (1, 8):
-        for name in ("full", "biased", "v3", "once", "v4", "half"):
+        for name in ("full", "biased", "v3", "once", "v4", "direct", "half"):
             e = Projection(net, c, name, 13)
             for _ in range(2):
                 e.reset()

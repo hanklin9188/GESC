@@ -12,7 +12,7 @@ Llama 3.2-3B · RTX 4080 SUPER 16 GB · 8,064 token prompt · BF16 · CUDA Graph
 
 Batch 8、輸出 128 tokens。每筆依序 Prefill，八路同步解碼，暖身 5 次、正式 10 次取中位數。完整 SDPA 在這組顯存限制下 OOM，以下對照保留全部 KV 的 Triton 核心。
 
-[速度快照](evidence/v3/speed.csv) 收錄 29／36 組紀錄，含 26 組有效測量、2 組 OOM 與 1 組略過。Batch 8 的 512 token 壓縮組尚未納入。
+[速度快照](evidence/v3/speed.csv) 收錄 30／36 組紀錄，含 27 組有效測量、2 組 OOM 與 1 組略過。Batch 8 輸出 512 tokens 時，Snap 達 125.66 tok/s，全容量 Triton 在記憶體限制下 OOM。此條件缺少同批次基線，未計算加速比。
 
 | 方法 | KV GiB | 首 token 等待 | 解碼 tok/s | 端到端 tok/s |
 |---|---:|---:|---:|---:|
@@ -24,23 +24,33 @@ Batch 8、輸出 128 tokens。每筆依序 Prefill，八路同步解碼，暖身
 
 品質另以 32 篇文件的 128 token 後綴及 64 題單數字檢索測量。全容量 Triton 的 KL 為 0.000584，檢索 64/64。Mass 的 KL 為 0.02541，檢索 54/64。14 組壓縮配置都未通過聯合品質門檻。
 
-## V4 設計｜讓壓縮只影響之後的解碼
+## V4 Direct｜讓輸出誤差決定保留哪些 KV
 
 ![每層完整 causal attention 後才挑選靜態 KV 頁面](figures/architecture-v4.svg)
 
-圖中用三個 query 和五個位置示範選擇規則。固定保留首尾，總質量法選 K1，第三個 query 卻遺失 0.85 的注意力質量。改選 K2 後，三個 query 的平均平方損失從 0.312 降至 0.264。這是示例矩陣的計算值。 [驗算圖例](tools/check_figure.py)
+**為什麼要讀取 V？** 圖中兩組候選都保留首尾。B 的遺失質量平方均值較低（0.264 對 0.312），但加入圖中的 Value 後，B 的輸出均方誤差反而較高（0.712 對 0.323）。Direct 因此保留 A。這是可驗算的反例。[驗算圖例](tools/check_figure.py)
 
 [在 draw.io 編輯主圖](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fhanklin9188%2FGESC%2Fmain%2Ffigures%2Farchitecture-v4.drawio) · [下載原始圖檔](figures/architecture-v4.drawio) · [SVG](figures/architecture-v4.svg)
 
 舊版分段建立快取，後一段會讀到前一段已壓縮的歷史。V4 先讓每層以完整上下文算出 Prefill 輸出，再從同層 KV 選出供解碼使用的位置。這消除了第二段 Prefill 對已壓縮歷史的依賴。完整序列的暫存峰值可能增加，需以 GPU 實測確認。
 
-對每個探測 query，令 $p_{ji}$ 為因果遮罩後的注意力機率。給定容量 $m$，希望減少各 query 遺失的機率質量。
+沿用相同兩組候選，**只換決策標準**。對每個 KV head，令 $P$ 為因果探測權重、$P_S$ 為保留集合後逐列重新歸一化的權重。用下式比較兩組輸出，直接計入不同 Value 方向抵銷的效果。
 
 $$
-\min_{|S|=m}\;\frac{1}{J}\sum_{j=1}^{J}\left(1-\sum_{i\in S}p_{ji}\right)^2
+S^*=\arg\min_{S\in\{A,B\}}\frac{1}{J}\left\|(P_S-P)V\right\|_F^2
 $$
 
-[選擇器](v4/engine.py) 比較兩個候選集合，只在此目標改善時替換。這個保證限於已觀測的 query。最終 KL、檢索與首 token 等待分開驗收。**V4 正式 GPU 數據待測。**
+### 第一層診斷｜6 篇 pilot 文件，CPU FP32
+
+| 每個 head 保留 2,016 個位置 | 選擇用 query ↓ | 未參與選擇的 query ↓ |
+|---|---:|---:|
+| 總質量 | 0.000797 | 0.000928 |
+| V4 遺失質量平方 | 0.000753 | 0.000836 |
+| **Direct 輸出誤差** | **0.000742** | **0.000820** |
+
+[逐篇結果](evidence/direct-probes.json) · [重算程式](v4/audit.py) · [選擇器](v4/engine.py)
+
+同一文件尾端的 64 個位置中，16 個用於選擇，另 48 個用於檢查。Direct 在後者較 V4 降低 **2.01%**，較總質量降低 **11.69%**。此測量限於 Llama 第一層、輸出投影之前。它尚未驗證未來解碼品質、整體 KL 或新增矩陣運算的 GPU 成本。
 
 ## 執行
 

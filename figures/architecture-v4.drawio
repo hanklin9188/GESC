@@ -94,7 +94,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="select" parent="1" value="Select KV once" style="rounded=1;arcSize=14;html=0;whiteSpace=wrap;strokeWidth=1.8;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=19;fontStyle=1;strokeColor=#00766E;fontColor=#00766E;fillColor=#ECF7F5;" vertex="1">
+        <mxCell id="select" parent="1" value="Lower output MSE" style="rounded=1;arcSize=14;html=0;whiteSpace=wrap;strokeWidth=1.8;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=19;fontStyle=1;strokeColor=#00766E;fontColor=#00766E;fillColor=#ECF7F5;" vertex="1">
           <mxGeometry x="677" y="124" width="240" height="60" as="geometry" />
         </mxCell>
         <mxCell id="att-to-select" source="att" target="select" parent="1" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#00766E;strokeWidth=2;endArrow=block;endFill=1;endSize=8;">
@@ -168,7 +168,7 @@
         <mxCell id="zoom" parent="1" value="16 tail probes per query head" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#00766E;fontStyle=1;fontFamily=Helvetica;fontSize=17;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
           <mxGeometry x="599" y="190" width="396" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="heat" parent="1" value="Probe weights   ·   example" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#132F47;fontStyle=1;fontFamily=Helvetica;fontSize=20;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
+        <mxCell id="heat" parent="1" value="Attention weights   ·   example" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#132F47;fontStyle=1;fontFamily=Helvetica;fontSize=20;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
           <mxGeometry x="36" y="250" width="410" height="32" as="geometry" />
         </mxCell>
         <mxCell id="col0" parent="1" value="Sink" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#00766E;fontStyle=1;fontFamily=Helvetica;fontSize=17;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
@@ -240,10 +240,10 @@
         <mxCell id="p2-4" parent="1" value=".10" style="rounded=1;arcSize=10;html=0;fillColor=#E0F1EF;strokeColor=none;fontSize=18;fontColor=#132F47;fontStyle=1;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1">
           <mxGeometry x="364" y="423" width="62" height="41" as="geometry" />
         </mxCell>
-        <mxCell id="pin" parent="1" value="Sink and tail are always kept" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#536A80;fontStyle=0;fontFamily=Helvetica;fontSize=17;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
+        <mxCell id="pin" parent="1" value="V = [ 0, +1, −1, 0, 0 ]" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#536A80;fontStyle=0;fontFamily=Helvetica;fontSize=17;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
           <mxGeometry x="28" y="474" width="423" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="cand" parent="1" value="Same budget   ·   two candidates" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#132F47;fontStyle=1;fontFamily=Helvetica;fontSize=20;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
+        <mxCell id="cand" parent="1" value="Two candidate KV sets" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#132F47;fontStyle=1;fontFamily=Helvetica;fontSize=20;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
           <mxGeometry x="498" y="250" width="405" height="32" as="geometry" />
         </mxCell>
         <mxCell id="c0" parent="1" value="A   Total mass" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#234F81;fontStyle=1;fontFamily=Helvetica;fontSize=18;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
@@ -282,28 +282,28 @@
         <mxCell id="a1-4" parent="1" value="T" style="rounded=1;arcSize=10;html=0;fillColor=#D2ECE9;strokeColor=none;fontSize=18;fontColor=#00766E;fontStyle=1;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1">
           <mxGeometry x="803" y="451" width="61" height="39" as="geometry" />
         </mxCell>
-        <mxCell id="loss" parent="1" value="Mean squared missing mass" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#132F47;fontStyle=1;fontFamily=Helvetica;fontSize=20;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
+        <mxCell id="loss" parent="1" value="Attention output MSE" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#132F47;fontStyle=1;fontFamily=Helvetica;fontSize=20;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
           <mxGeometry x="950" y="250" width="432" height="32" as="geometry" />
         </mxCell>
         <mxCell id="armA" parent="1" value="A" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#234F81;fontStyle=1;fontFamily=Helvetica;fontSize=20;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
           <mxGeometry x="957" y="322" width="42" height="32" as="geometry" />
         </mxCell>
         <mxCell id="barA" parent="1" value="" style="rounded=1;arcSize=5;fillColor=#234F81;strokeColor=#234F81;strokeWidth=1.2;" vertex="1">
-          <mxGeometry x="1007" y="325" width="250" height="26" as="geometry" />
+          <mxGeometry x="1007" y="325" width="114" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="valA" parent="1" value="0.312" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#234F81;fontStyle=1;fontFamily=Helvetica;fontSize=19;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
+        <mxCell id="valA" parent="1" value="0.323" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#234F81;fontStyle=1;fontFamily=Helvetica;fontSize=19;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
           <mxGeometry x="1264" y="322" width="95" height="32" as="geometry" />
         </mxCell>
         <mxCell id="armB" parent="1" value="B" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#00766E;fontStyle=1;fontFamily=Helvetica;fontSize=20;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
           <mxGeometry x="957" y="390" width="42" height="32" as="geometry" />
         </mxCell>
         <mxCell id="barB" parent="1" value="" style="rounded=1;arcSize=5;fillColor=#00766E;strokeColor=#00766E;strokeWidth=1.2;" vertex="1">
-          <mxGeometry x="1007" y="393" width="211" height="26" as="geometry" />
+          <mxGeometry x="1007" y="393" width="251" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="valB" parent="1" value="0.264" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#00766E;fontStyle=1;fontFamily=Helvetica;fontSize=19;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
+        <mxCell id="valB" parent="1" value="0.712" style="text;html=0;strokeColor=none;fillColor=none;fontColor=#00766E;fontStyle=1;fontFamily=Helvetica;fontSize=19;align=center;verticalAlign=middle;whiteSpace=nowrap;" vertex="1">
           <mxGeometry x="1264" y="390" width="95" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="take" parent="1" value="Keep B    →    S, K2, T" style="rounded=1;arcSize=10;html=0;fillColor=#D9EFED;strokeColor=none;fontSize=19;fontColor=#00766E;fontStyle=1;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1">
+        <mxCell id="take" parent="1" value="Keep A    →    S, K1, T" style="rounded=1;arcSize=10;html=0;fillColor=#D8E4EF;strokeColor=none;fontSize=19;fontColor=#234F81;fontStyle=1;fontFamily=Helvetica;align=center;verticalAlign=middle;" vertex="1">
           <mxGeometry x="986" y="454" width="363" height="49" as="geometry" />
         </mxCell>
         <mxCell id="p1-4-to-a0-0" source="p1-4" target="a0-0" parent="1" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#536A80;strokeWidth=2;endArrow=block;endFill=1;endSize=8;">

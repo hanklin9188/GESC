@@ -7,7 +7,21 @@ from v3.selection import probes
 from gesc.cache import Pool
 
 
-def choose(p, m, sink, tail, balance=True):
+def output_error(p, values, candidates):
+    """Probe MSE per KV head and candidate, without a probe x key x value tensor."""
+    errors = []
+    for ids in candidates:
+        mask = p.new_zeros(p.size(0), 1, p.size(2))
+        mask.scatter_(2, ids[:, None], 1.0)
+        w = p * mask
+        errors.append(w / w.sum(-1, keepdim=True).clamp_min(1e-30) - p)
+    delta = t.bmm(t.cat(errors, 1), values.float())
+    return (
+        delta.view(p.size(0), len(candidates), p.size(1), -1).square().sum(-1).mean(-1)
+    )
+
+
+def choose(p, m, sink, tail, balance=True, values=None):
     """Compare mass with a single linearized step on squared missing mass."""
     n = p.size(-1)
     if not sink + tail < m < n:
@@ -26,7 +40,11 @@ def choose(p, m, sink, tail, balance=True):
     if balance:
         residual = missing(a)
         b = select((residual[:, None] @ p).squeeze(1))
-        better = missing(b).square().sum(1) < residual.square().sum(1)
+        if values is None:
+            better = missing(b).square().sum(1) < residual.square().sum(1)
+        else:
+            loss = output_error(p, values, (a, b))
+            better = loss[:, 1] < loss[:, 0]
         a = t.where(better[:, None], b, a)
     return a.sort(-1).values
 
@@ -85,7 +103,14 @@ class Projection(Bounded):
             False,
             0.0,
         )
-        ids = choose(p, m, self.cfg["sink"], self.cfg["tail"], self.name != "once")
+        ids = choose(
+            p,
+            m,
+            self.cfg["sink"],
+            self.cfg["tail"],
+            self.name != "once",
+            values=x.v[0] if self.name in ("direct", "half") else None,
+        )
         if x.k.is_cuda and self.cfg["triton"]:
             from v3.kernels import pack
 

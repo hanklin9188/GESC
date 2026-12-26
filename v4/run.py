@@ -10,7 +10,7 @@ from .common import ROOT, OUT, QUICK, read, prepare, init_gpu, run_jobs
 
 base = Path(os.environ.get("GESC_BASE", ROOT / "results/v3/full"))
 cfg = read(base / "manifest.json")["config"]
-arms = ["full", "biased", "v3", "once", "v4", "half"]
+arms = ["full", "biased", "v3", "once", "v4", "direct", "half"]
 T = cfg["T"]
 docs = read(base / "docs.json")
 test = [v for k, v in docs.items() if k.startswith("test-")]

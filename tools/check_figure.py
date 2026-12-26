@@ -19,7 +19,10 @@ torch.testing.assert_close(p.sum(-1), torch.ones(1, 3))
 for balanced, name, index in [(False, "A", 1), (True, "B", 2)]:
     ids = choose(p, 3, 1, 1, balanced)
     assert ids.tolist() == [[0, index, 4]]
-    missing = 1 - p[:, :, ids[0]].sum(-1)
-    loss = missing.square().mean().item()
+    v = torch.tensor([0.0, 1.0, -1.0, 0.0, 0.0]).view(1, 5, 1)
+    w = p.index_select(-1, ids[0])
+    y = (w / w.sum(-1, keepdim=True)) @ v[:, ids[0]]
+    loss = (y - p @ v).square().mean().item()
     assert f"{loss:.3f}" == cells["val" + name]
     print(name, ids.tolist(), f"{loss:.3f}")
+assert choose(p, 3, 1, 1, values=v).tolist() == [[0, 1, 4]]

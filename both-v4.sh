@@ -11,8 +11,8 @@ flock -n 7 || { echo "Already running";exit 1; }
 ./v4.sh "$mode" verify
 "$p/v4.sh" "$mode" verify
 if [[ ${2:-} == verify ]];then exit;fi
-rc=0
-"$p/v4.sh" "$mode" || rc=1
-./v4.sh "$mode" || rc=1
-printf 'PairPrompt  %s/results/v4/%s/index.html\nGESC  %s/results/v4/%s/index.html\n' "$(realpath "$p")" "$mode" "$PWD" "$mode"
-exit "$rc"
+failed=()
+"$p/v4.sh" "$mode" prepared || failed+=(PairPrompt)
+./v4.sh "$mode" prepared || failed+=(GESC)
+python3 v4/review.py "$mode" "$p" "${failed[@]}"
+(( ${#failed[@]} == 0 ))
