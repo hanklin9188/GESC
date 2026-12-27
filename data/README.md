@@ -1,8 +1,8 @@
-# 評測資料
+# Evaluation data
 
-模型與資料預設只讀本機。內建 needle、tracking、turns 是合成測試。WikiText-2 先讀此目錄的 wikitext.jsonl，找不到才使用本機 Hugging Face test Arrow。資料只用於評估，度量和配額只讀模型權重與預算。
+The default setup reads models and data locally. The built-in needle, tracking and turns tests use synthetic inputs. For WikiText-2, the loader looks for `wikitext.jsonl` here before trying the local Hugging Face test Arrow file. This suite uses those data only for evaluation. Its metric and quota calculations use model weights and budgets.
 
-從專案根目錄匯入本機 JSONL 或 Parquet。每條指令可接多個同類檔案。已存在時加 `--replace` 才會覆寫。
+Import local JSONL or Parquet files from the repository root. Each command accepts multiple files of the same type. Use `--replace` to overwrite an existing import.
 
 ```bash
 PY=~/miniconda3/envs/nanovllm/bin/python
@@ -15,12 +15,12 @@ PY=~/miniconda3/envs/nanovllm/bin/python
 "$PY" -m scripts.import_data dialogue /path/to/dialogue.jsonl
 ```
 
-標準化格式如下。可手動加整數 length 指定要在哪個長度預算執行，或匯入時指定 `--length 65536`。缺少 length 時，每個容納得下的長度預算都會評估。超長樣本跳過，避免截掉題目或證據。不同模型 tokenizer 的實際長度可能不同。
+The table shows the normalized records. Add an integer `length` to select a context budget or pass `--length 65536` during import. Without a length, the evaluator tests every budget that fits the sample. It skips oversized samples to avoid cutting off questions or evidence. Actual lengths vary by tokenizer.
 
-| 檔案 | 每行 JSON |
+| File | JSON per line |
 |---|---|
-| pg19、wikitext | `{"text":"..."}` |
-| longbench、ruler-vt、ruler-multi、code、math | `{"prompt":"...","answers":["..."]}` |
+| pg19, wikitext | `{"text":"..."}` |
+| longbench, ruler-vt, ruler-multi, code, math | `{"prompt":"...","answers":["..."]}` |
 | dialogue | `{"turns":["...","...","...","...","..."],"answers":["a","b","c","d","e"]}` |
 
-請提供已格式化的 prompt。RULER 支援 input 與 outputs。LongBench 若提供 context 和 input，匯入時依序串接。多答案檢索取命中比例，其他一般 QA 取任一答案的詞邊界命中。多輪採固定參考答案逐 token 續接。這些是統一的診斷分數，不等同各官方評測器的 F1、ROUGE、數學等價判斷或程式碼 pass@k。此專案不執行模型產生的程式碼。
+Provide formatted prompts. RULER accepts `input` and `outputs`. For LongBench, the importer concatenates `context` followed by `input` when both are present. Multi-answer retrieval uses the fraction of answers found. Other QA tasks accept a word-boundary match for any reference. Multi-turn evaluation appends fixed reference answers one token at a time. These diagnostic scores differ from official F1, ROUGE, mathematical equivalence and code pass@k evaluations. The project never executes model-generated code.
