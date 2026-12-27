@@ -108,7 +108,118 @@ def bars(names, colors, panels):
     return out
 
 
+def forest(x, key, title, records, ticks):
+    out = heading(x, 0.9, key, title)
+
+    def pos(v):
+        return x + 3.2 + 5.24 * (v - ticks[0]) / (ticks[-1] - ticks[0])
+
+    for t in ticks:
+        a = pos(t)
+        style = "muted,dashed" if t == 0 else "grid"
+        out += rf"\draw[{style}] ({a},.35)--({a},{0.4 - len(records) * 0.79});" + "\n"
+        out += node(a, 0.08 - len(records) * 0.79, "$" + str(t) + "$", "text=muted")
+    for i, (label, c, v, lo, hi) in enumerate(records):
+        y = -i * 0.79
+        assert ticks[0] <= lo <= v <= hi <= ticks[-1]
+        out += node(x, y, label, "anchor=west,inner sep=0pt")
+        out += (
+            rf"\draw[{c},thick,|-|] ({pos(lo)},{y})--({pos(hi)},{y});\fill[{c}] ({pos(v)},{y}) circle (2.7pt);"
+            + "\n"
+        )
+    return out
+
+
+def v4():
+    arms = ["biased", "v3", "once", "v4", "direct", "half"]
+    names = ["Full Triton", "V3", "Once", "V4", "Direct", r"Half ($2m$)"]
+    colors = ["slate", "slate", "blue", "blue", "berry", "muted"]
+
+    def speed(metric, scale=1):
+        return [
+            value("v4/speed", metric, workload=128, batch=8, arm=a) / scale
+            for a in arms
+        ]
+
+    def quality(metric, task="quality"):
+        return [value("v4/quality", metric, task=task, arm=a) for a in arms]
+
+    yield (
+        "v4-speed",
+        bars(
+            names,
+            colors,
+            [
+                ("End to end (tokens/s)", 140, [0, 35, 70, 105, 140], speed("tps"), 2),
+                ("First token (s)", 25, [0, 5, 10, 15, 20, 25], speed("ttft", 1000), 2),
+            ],
+        ),
+    )
+    yield (
+        "v4-memory",
+        bars(
+            names,
+            colors,
+            [
+                ("Decode (tokens/s)", 550, [0, 125, 250, 375, 500], speed("decode"), 1),
+                ("KV cache (GiB)", 8, [0, 2, 4, 6, 8], speed("kv", 1024), 2),
+            ],
+        ),
+    )
+    yield (
+        "v4-quality",
+        bars(
+            names,
+            colors,
+            [
+                ("KL divergence", 0.03, [0, 0.01, 0.02, 0.03], quality("KL"), 5),
+                (
+                    r"Digit accuracy (\%)",
+                    100,
+                    [0, 25, 50, 75, 100],
+                    quality("score_pct", "retrieval"),
+                    1,
+                ),
+            ],
+        ),
+    )
+    out = ""
+    for i, refs in enumerate([["v3", "once", "v4"], ["biased", "full", "half"]]):
+        records = []
+        for a in refs:
+            records.append(
+                (
+                    {"biased": "Full Triton", "full": "Full SDPA", "half": "Half"}.get(
+                        a, a.upper()
+                    ),
+                    "blue" if i else "berry",
+                    *[
+                        1000 * value("v4/paired", k, task="quality", ref=a)
+                        for k in ["direct_minus_ref", "low95", "high95"]
+                    ],
+                )
+            )
+        out += forest(
+            9.5 * i,
+            "ab"[i],
+            ["Equal capacity", "Larger caches"][i],
+            records,
+            [-2, -1, 0, 1, 2, 3] if not i else [0, 10, 20, 30, 40, 50],
+        )
+    yield (
+        "v4-deltas",
+        out
+        + node(
+            9,
+            -3.12,
+            r"Direct minus control $\cdot$ KL in units of $10^{-3}$ $\cdot$ paired 95\% intervals $\cdot$ lower is better",
+        ),
+    )
+
+
 def figures():
+    yield from v4()
+
     def speeds(metric):
         return [
             value("v3/speed", metric, method=m, batch=8, tokens=128)

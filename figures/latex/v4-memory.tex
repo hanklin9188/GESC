@@ -1,0 +1,69 @@
+% Generated from evidence/*.csv by tools/paper.py. No external data needed.
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\definecolor{ink}{HTML}{172B45}
+\definecolor{muted}{HTML}{52677E}
+\definecolor{grid}{HTML}{DEE5EE}
+\definecolor{blue}{HTML}{22568B}
+\definecolor{berry}{HTML}{00786E}
+\definecolor{ochre}{HTML}{AA5912}
+\definecolor{slate}{HTML}{7491AF}
+\definecolor{tint}{HTML}{E1F4F0}
+\begin{document}
+\begin{tikzpicture}[text=ink,font=\small]
+\node[anchor=west,inner sep=0pt,text=ink] at (0.0300,-0.0000) {Full Triton};
+\node[anchor=west,inner sep=0pt,text=ink] at (0.0300,-0.7600) {V3};
+\node[anchor=west,inner sep=0pt,text=ink] at (0.0300,-1.5200) {Once};
+\node[anchor=west,inner sep=0pt,text=ink] at (0.0300,-2.2800) {V4};
+\fill[tint] (0,-3.4048) rectangle (18.4,-2.6752000000000002);
+\node[anchor=west,inner sep=0pt,text=berry] at (0.0300,-3.0400) {\textbf{Direct}};
+\node[anchor=west,inner sep=0pt,text=ink] at (0.0300,-3.8000) {Half ($2m$)};
+\node[anchor=west,inner sep=0pt,font=\large] at (3.8700,0.7600) {\textcolor{berry}{\textbf{(a)}}\quad\textbf{Decode (tokens/s)}};
+\draw[grid,line width=.45pt] (3.87,.28) -- (3.87,-4.218);
+\node[text=muted,font=\footnotesize] at (3.8700,-4.4880) {0};
+\draw[grid,line width=.45pt] (5.138181818181819,.28) -- (5.138181818181819,-4.218);
+\node[text=muted,font=\footnotesize] at (5.1382,-4.4880) {125};
+\draw[grid,line width=.45pt] (6.406363636363636,.28) -- (6.406363636363636,-4.218);
+\node[text=muted,font=\footnotesize] at (6.4064,-4.4880) {250};
+\draw[grid,line width=.45pt] (7.674545454545454,.28) -- (7.674545454545454,-4.218);
+\node[text=muted,font=\footnotesize] at (7.6745,-4.4880) {375};
+\draw[grid,line width=.45pt] (8.942727272727272,.28) -- (8.942727272727272,-4.218);
+\node[text=muted,font=\footnotesize] at (8.9427,-4.4880) {500};
+\fill[slate] (3.87,-0.155) rectangle (6.852117160089049,0.155);
+\node[anchor=west,inner sep=0pt,text=ink] at (6.9721,-0.0000) {293.9};
+\fill[slate] (3.87,-0.915) rectangle (9.010489678226872,-0.605);
+\node[anchor=west,inner sep=0pt,text=ink] at (9.1305,-0.7600) {506.7};
+\fill[blue] (3.87,-1.675) rectangle (9.00739455821704,-1.365);
+\node[anchor=west,inner sep=0pt,text=ink] at (9.1274,-1.5200) {506.4};
+\fill[blue] (3.87,-2.435) rectangle (9.007700591447136,-2.1250000000000004);
+\node[anchor=west,inner sep=0pt,text=ink] at (9.1277,-2.2800) {506.4};
+\fill[berry] (3.87,-3.195) rectangle (9.009438408110467,-2.8850000000000002);
+\node[anchor=west,inner sep=0pt,text=berry] at (9.1294,-3.0400) {\textbf{506.6}};
+\fill[muted] (3.87,-3.9549999999999996) rectangle (8.010760918688435,-3.645);
+\node[anchor=west,inner sep=0pt,text=ink] at (8.1308,-3.8000) {408.1};
+\node[anchor=west,inner sep=0pt,font=\large] at (11.2700,0.7600) {\textcolor{berry}{\textbf{(b)}}\quad\textbf{KV cache (GiB)}};
+\draw[grid,line width=.45pt] (11.27,.28) -- (11.27,-4.218);
+\node[text=muted,font=\footnotesize] at (11.2700,-4.4880) {0};
+\draw[grid,line width=.45pt] (12.665,.28) -- (12.665,-4.218);
+\node[text=muted,font=\footnotesize] at (12.6650,-4.4880) {2};
+\draw[grid,line width=.45pt] (14.059999999999999,.28) -- (14.059999999999999,-4.218);
+\node[text=muted,font=\footnotesize] at (14.0600,-4.4880) {4};
+\draw[grid,line width=.45pt] (15.455,.28) -- (15.455,-4.218);
+\node[text=muted,font=\footnotesize] at (15.4550,-4.4880) {6};
+\draw[grid,line width=.45pt] (16.85,.28) -- (16.85,-4.218);
+\node[text=muted,font=\footnotesize] at (16.8500,-4.4880) {8};
+\fill[slate] (11.27,-0.155) rectangle (16.287197875976563,0.155);
+\node[anchor=west,inner sep=0pt,text=ink] at (16.4072,-0.0000) {7.19};
+\fill[slate] (11.27,-0.915) rectangle (12.625336844921112,-0.605);
+\node[anchor=west,inner sep=0pt,text=ink] at (12.7453,-0.7600) {1.94};
+\fill[blue] (11.27,-1.675) rectangle (12.625336844921112,-1.365);
+\node[anchor=west,inner sep=0pt,text=ink] at (12.7453,-1.5200) {1.94};
+\fill[blue] (11.27,-2.435) rectangle (12.625336844921112,-2.1250000000000004);
+\node[anchor=west,inner sep=0pt,text=ink] at (12.7453,-2.2800) {1.94};
+\fill[berry] (11.27,-3.195) rectangle (12.625336844921112,-2.8850000000000002);
+\node[anchor=west,inner sep=0pt,text=berry] at (12.7453,-3.0400) {\textbf{1.94}};
+\fill[muted] (11.27,-3.9549999999999996) rectangle (13.845957188606262,-3.645);
+\node[anchor=west,inner sep=0pt,text=ink] at (13.9660,-3.8000) {3.69};
+\end{tikzpicture}
+\end{document}

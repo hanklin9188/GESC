@@ -1,91 +1,65 @@
 # GESC
 
-**壓縮 KV Cache 能加快解碼。要讓使用者更早拿到完整回答，還得算進挑選 KV 的時間。**
+**先讓整段提示完成注意力計算，再縮小解碼要讀的 KV Cache。** GESC 研究在固定 GPU 記憶體下，哪些歷史位置值得留下，以及選擇它們的時間能否從更快的解碼中賺回來。
 
-Llama 3.2-3B · RTX 4080 SUPER 16 GB · 8,064 token prompt · BF16 · CUDA Graph
+Llama 3.2-3B · RTX 4080 SUPER 16 GB · BF16 · 8,064 token prompt · CUDA Graph
 
-[效能資料](evidence/v3/speed.csv) · [品質](evidence/v3/quality.csv) · [檢索](evidence/v3/retrieval.csv) · [研究歷程](HISTORY.md) · [實驗方法](docs/v4.md)
+![上方為逐層完整注意力、兩組候選與靜態解碼頁面，下方為待驗證的跨層配置](figures/main.svg)
 
-![完整 Prefill、候選輸出誤差與跨層殘差譜](figures/main.svg)
+[編輯 draw.io](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fhanklin9188%2FGESC%2Fmain%2Ffigures%2Fmain.drawio) · [向量 PDF](figures/main.pdf) · [LaTeX 圖集](figures/latex/) · [V4 數據](evidence/v4/) · [V5 推導與實驗](docs/v5.md)
 
-上排的 **V4 Direct** 比較兩組 KV 在注意力輸出空間的偏移，保留離完整輸出較近的一組。下排的 **V3 Mass-ID** 研究另一個問題，當總容量固定時，哪些層需要更多槽位？點雲和特徵值譜為示意，層號、有效維度與槽位數來自實測。 兩排是獨立實驗，Direct 推論時不估算維度。
+**圖上方是實測的 V4 系列，下方是待驗證的 V5。** 色塊與向量示意選擇規則，並未按真實比例縮放。以下數據全部來自 V4。
 
-[用 draw.io 編輯](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fhanklin9188%2FGESC%2Fmain%2Ffigures%2Fmain.drawio) · [原始圖檔](figures/main.drawio) · [向量 PDF](figures/main.pdf) · [LaTeX 實驗圖集](figures/latex/)
+## 哪一步帶來了加速？
 
-## V3 實測｜解碼加速 72.3%，端到端仍受 Prefill 限制
+V3 分段壓縮，後段 Prefill 必須讀取已壓縮的歷史。V4 將每層完整的因果注意力輸出交給下一層，另選 2,016 個 KV 位置寫入靜態頁面，預留 128 個增量位置。K 和 V 都維持 BF16。長輸出填滿預留區後會再次壓縮。
 
-![Batch 8 全容量 Triton 基線與兩組壓縮的解碼及端到端吞吐](figures/measured-v3.png)
+![Batch 8 輸出 128 時的端到端吞吐與首 token 時間](figures/v4-speed.png)
 
-Batch 8、輸出 128 tokens。每筆依序 Prefill，八路同步解碼，暖身 5 次、正式 10 次取中位數。完整 SDPA 在這組顯存限制下 OOM，以下對照保留全部 KV 的 Triton 核心。
+**Batch 8，輸出 128 tokens。** Direct 相對 V3 的首 token 時間從 23.85 秒降至 6.02 秒，端到端吞吐從 39.61 升至 127.65 tok/s。兩者解碼都約 507 tok/s，主要差距來自首 token 前的工作。只按注意力總質量選取的 **Once 達 130.81 tok/s**，是這組最快的配置。
 
-[速度快照](evidence/v3/speed.csv) 收錄 30／36 組紀錄，含 27 組有效測量、2 組 OOM 與 1 組略過。Batch 8 輸出 512 tokens 時，Snap 達 125.66 tok/s，全容量 Triton 在記憶體限制下 OOM。此條件缺少同批次基線，未計算加速比。
-
-| 方法 | KV GiB | 首 token 等待 | 解碼 tok/s | 端到端 tok/s |
+| 同批次對照 | 端到端 tok/s | 解碼 tok/s | 首 token 秒 | 峰值配置 GiB |
 |---|---:|---:|---:|---:|
-| 全容量 Triton | 7.19 | **5.48 s** | 294.01 | **114.59** |
-| Mass | **1.94** | 23.87 s | 506.52 | 39.57 |
-| Snap | **1.94** | 24.04 s | **506.89** | 39.32 |
+| 完整 BF16 SDPA | OOM | — | — | — |
+| 全容量 Triton | 114.05 | 293.94 | **5.52** | 13.55 |
+| V3 | 39.61 | 506.68 | 23.85 | 8.79 |
+| Once | **130.81** | 506.37 | 5.82 | 8.84 |
+| Direct | 127.65 | 506.58 | 6.02 | 8.84 |
 
-**長輸出能攤平前處理成本。** Batch 1、輸出 512 tokens 時，Mass 達到 **51.29 tok/s**，較原始 BF16 SDPA 的 21.20 快 2.42×，較全容量 Triton 的 44.68 快 14.8%。後者更能分離壓縮本身的效益。
+![同一組輸入的解碼吞吐與 KV 配置量](figures/v4-memory.png)
 
-品質另以 32 篇文件的 128 token 後綴及 64 題單數字檢索測量。全容量 Triton 的 KL 為 0.000584，檢索 64/64。Mass 的 KL 為 0.02541，檢索 54/64。14 組壓縮配置都未通過聯合品質門檻。
+**相對同後端的全容量 Triton，Direct 節省 73.0% KV，解碼提高 72.3%，端到端提高 11.9%。** 首 token 多等約 0.49 秒。Batch 8、輸出 512 時兩種全容量基準都 OOM，Once 和 Direct 分別達 286.96 與 277.77 tok/s，無法計算同組全容量加速比。
 
-## V3 消融｜把相同的 KV 容量移到殘差方向較多的層
+## 看見 Value，是否更能保住答案？
 
-![28 層殘差有效維度與 KV 配額](figures/geometry.png)
-
-在 6 篇先導文件上，將壓縮與完整注意力輸出的殘差沿 query 軸置中。令 $\lambda_i$ 為殘差協方差的特徵值，以參與率 $d=(\sum_i\lambda_i)^2/\sum_i\lambda_i^2$ 衡量能量分布在多少個方向。它描述局部線性有效維度，無法直接推得整個模型的流形維度。
-
-每個 KV head 跨層共有 **56,448 個位置**。從維度最低的 9 層各移出 504 個位置，給最高的 9 層，其餘 10 層保持 2,016 個位置。第 1 層與第 27 層的有效維度分別為 1.93 和 4.73，對應 1,512 和 2,520 個位置。
-
-**固定容量下，KL 下降 2.61%**。32 篇測試文件上，Mass → Mass-ID 的 KL 從 0.025408 降至 0.024745，配對差的 95% bootstrap 區間為 [−0.001437, −0.000048]，未做多重比較校正。檢索只從 54/64 增至 55/64。這支持繼續研究容量分配，尚不足以宣稱解決了檢索損失。
-
-[逐層數值](evidence/v3/dimension.csv) · [配對差](evidence/v3/paired.csv) · [檢索](evidence/v3/retrieval.csv) · [維度計算](v3/selection.py)
-
-## V4 Direct｜讓輸出誤差決定保留哪些 KV
-
-<details>
-<summary>展開可驗算的選擇範例</summary>
-
-![每層完整 causal attention 後才挑選靜態 KV 頁面](figures/architecture-v4.svg)
-
-**為什麼要讀取 V？** 圖中兩組候選都保留首尾。B 的遺失質量平方均值較低（0.264 對 0.312），但加入圖中的 Value 後，B 的輸出均方誤差反而較高（0.712 對 0.323）。Direct 因此保留 A。這是可驗算的反例。[驗算圖例](tools/check_figure.py)
-
-[在 draw.io 編輯算例](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fhanklin9188%2FGESC%2Fmain%2Ffigures%2Farchitecture-v4.drawio) · [下載原始圖檔](figures/architecture-v4.drawio) · [SVG](figures/architecture-v4.svg)
-
-</details>
-
-舊版分段建立快取，後一段會讀到前一段已壓縮的歷史。V4 先讓每層以完整上下文算出 Prefill 輸出，再從同層 KV 選出供解碼使用的位置。這消除了第二段 Prefill 對已壓縮歷史的依賴。完整序列的暫存峰值可能增加，需以 GPU 實測確認。
-
-沿用相同兩組候選，**只換決策標準**。對每個 KV head，令 $P$ 為因果探測權重、$P_S$ 為保留集合後逐列重新歸一化的權重。用下式比較兩組輸出，直接計入不同 Value 方向抵銷的效果。
+Once 按總注意力選位置。圖中的 V4 對照再建立一組偏向遺失質量較大 query 的候選。Direct 用同一對候選，逐個 KV head 比較重新歸一化後，哪一組最接近完整的注意力輸出。
 
 $$
-S^*=\arg\min_{S\in\{A,B\}}\frac{1}{J}\left\|(P_S-P)V\right\|_F^2
+S^*=\arg\min_{S\in\{A,B\}}\|(P_S-P)V\|_F^2
 $$
 
-### 第一層診斷｜6 篇 pilot 文件，CPU FP32
+![32 篇文件的 KL 與 64 題單數字檢索](figures/v4-quality.png)
 
-![第一層六篇文件的保留查詢誤差](figures/diagnostics.png)
+Direct 在十選一單數字檢索得到 **64/64**，V3 為 54/64，Once 也達 64/64。Direct PPL 為 7.9330，完整 SDPA 為 7.8101。即使把容量加倍至 4,032 個位置（Half），平均 KL 仍有 0.01153。
 
-| 每個 head 保留 2,016 個位置 | 選擇用 query ↓ | 未參與選擇的 query ↓ |
-|---|---:|---:|
-| 總質量 | 0.000797 | 0.000928 |
-| V4 遺失質量平方 | 0.000753 | 0.000836 |
-| **Direct 輸出誤差** | **0.000742** | **0.000820** |
+![Direct 相對同容量與大容量候選的配對 KL 差異](figures/v4-deltas.png)
 
-[逐篇結果](evidence/direct-probes.json) · [重算程式](v4/audit.py) · [選擇器](v4/engine.py)
+**局部輸出比較還沒證明能穩定降低最終 KL。** Direct 減 Once 的 KL 差為 −0.000097，95% 配對區間為 [−0.000814, 0.000550]。壓縮時間卻從 16.94 增至 37.54 ms。保守 KL 0.02649 與 PPL 增幅 1.69% 均超出 [原定門檻](evidence/v4/checks.csv)。
 
-同一文件尾端的 64 個位置中，16 個用於選擇，另 48 個用於檢查。Direct 在後者較 V4 降低 **2.01%**，較總質量降低 **11.69%**。此測量限於 Llama 第一層、輸出投影之前。它尚未驗證未來解碼品質、整體 KL 或新增矩陣運算的 GPU 成本。
+## V5 實驗｜同樣多的 KV，放在哪些層最有效？
 
-## 執行
+保留 Once 的單次選擇與靜態解碼。在校準文件上改變各層組的配額，直接量測最終 logits 的 KL 變化。動態規劃產生等總量的非均勻方案，另外兩篇先導文件決定是否退回 Once。完整測試才判定能否保住速度與品質。[數學推導、限制與驗收方式](docs/v5.md)
 
-只需重畫實驗圖時，依 [LaTeX 圖集](figures/latex/) 安裝依賴後執行 `python tools/paper.py`，無需 GPU。
+## 重現
 
-準備 [模型與 V3 輸入](docs/v4.md) 後執行。
+依 [輸入與環境](docs/v4.md) 準備模型和 V3 快照。兩個專案相鄰時，在本目錄執行以下指令。
 
 ```bash
-./v4.sh full verify
-./v4.sh full
+./both-v5.sh full
 ```
 
-報告在 `results/v4/full/index.html`。與 [PairPrompt](https://github.com/hanklin9188/PairPrompt) 並排安裝時，可用 `./both-v4.sh full` 依序執行兩項獨立研究。
+只跑本專案用 `./v5.sh full`。重現上方歷史實驗用 `./v4.sh full`。聯合報告在 `results/v5/joint-full/index.html`。
+
+V4 逐筆 Prefill 後同步解碼，暖身 5 次、測量 10 次取中位數。峰值為 PyTorch 配置量最大值。品質使用 32 篇文件的 128-token 後綴，與吞吐分開測量。所有基準均為本專案實作，未與官方推論服務對跑。
+
+[實驗協定](docs/v4.md) · [速度](evidence/v4/speed.csv) · [品質](evidence/v4/quality.csv) · [配對差](evidence/v4/paired.csv) · [先前的有效維度消融](V3.md) · [歷程](HISTORY.md)

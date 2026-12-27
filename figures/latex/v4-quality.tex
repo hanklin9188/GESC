@@ -1,0 +1,67 @@
+% Generated from evidence/*.csv by tools/paper.py. No external data needed.
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\definecolor{ink}{HTML}{172B45}
+\definecolor{muted}{HTML}{52677E}
+\definecolor{grid}{HTML}{DEE5EE}
+\definecolor{blue}{HTML}{22568B}
+\definecolor{berry}{HTML}{00786E}
+\definecolor{ochre}{HTML}{AA5912}
+\definecolor{slate}{HTML}{7491AF}
+\definecolor{tint}{HTML}{E1F4F0}
+\begin{document}
+\begin{tikzpicture}[text=ink,font=\small]
+\node[anchor=west,inner sep=0pt,text=ink] at (0.0300,-0.0000) {Full Triton};
+\node[anchor=west,inner sep=0pt,text=ink] at (0.0300,-0.7600) {V3};
+\node[anchor=west,inner sep=0pt,text=ink] at (0.0300,-1.5200) {Once};
+\node[anchor=west,inner sep=0pt,text=ink] at (0.0300,-2.2800) {V4};
+\fill[tint] (0,-3.4048) rectangle (18.4,-2.6752000000000002);
+\node[anchor=west,inner sep=0pt,text=berry] at (0.0300,-3.0400) {\textbf{Direct}};
+\node[anchor=west,inner sep=0pt,text=ink] at (0.0300,-3.8000) {Half ($2m$)};
+\node[anchor=west,inner sep=0pt,font=\large] at (3.8700,0.7600) {\textcolor{berry}{\textbf{(a)}}\quad\textbf{KL divergence}};
+\draw[grid,line width=.45pt] (3.87,.28) -- (3.87,-4.218);
+\node[text=muted,font=\footnotesize] at (3.8700,-4.4880) {0};
+\draw[grid,line width=.45pt] (5.73,.28) -- (5.73,-4.218);
+\node[text=muted,font=\footnotesize] at (5.7300,-4.4880) {0.01};
+\draw[grid,line width=.45pt] (7.590000000000001,.28) -- (7.590000000000001,-4.218);
+\node[text=muted,font=\footnotesize] at (7.5900,-4.4880) {0.02};
+\draw[grid,line width=.45pt] (9.45,.28) -- (9.45,-4.218);
+\node[text=muted,font=\footnotesize] at (9.4500,-4.4880) {0.03};
+\fill[slate] (3.87,-0.155) rectangle (3.978606864223475,0.155);
+\node[anchor=west,inner sep=0pt,text=ink] at (4.0986,-0.0000) {0.00058};
+\fill[slate] (3.87,-0.915) rectangle (8.595936860806543,-0.605);
+\node[anchor=west,inner sep=0pt,text=ink] at (8.7159,-0.7600) {0.02541};
+\fill[blue] (3.87,-1.675) rectangle (8.672632317238023,-1.365);
+\node[anchor=west,inner sep=0pt,text=ink] at (8.7926,-1.5200) {0.02582};
+\fill[blue] (3.87,-2.435) rectangle (8.700050506687258,-2.1250000000000004);
+\node[anchor=west,inner sep=0pt,text=ink] at (8.8201,-2.2800) {0.02597};
+\fill[berry] (3.87,-3.195) rectangle (8.6545866260177,-2.8850000000000002);
+\node[anchor=west,inner sep=0pt,text=berry] at (8.7746,-3.0400) {\textbf{0.02572}};
+\fill[muted] (3.87,-3.9549999999999996) rectangle (6.015170282434266,-3.645);
+\node[anchor=west,inner sep=0pt,text=ink] at (6.1352,-3.8000) {0.01153};
+\node[anchor=west,inner sep=0pt,font=\large] at (11.2700,0.7600) {\textcolor{berry}{\textbf{(b)}}\quad\textbf{Digit accuracy (\%)}};
+\draw[grid,line width=.45pt] (11.27,.28) -- (11.27,-4.218);
+\node[text=muted,font=\footnotesize] at (11.2700,-4.4880) {0};
+\draw[grid,line width=.45pt] (12.665,.28) -- (12.665,-4.218);
+\node[text=muted,font=\footnotesize] at (12.6650,-4.4880) {25};
+\draw[grid,line width=.45pt] (14.059999999999999,.28) -- (14.059999999999999,-4.218);
+\node[text=muted,font=\footnotesize] at (14.0600,-4.4880) {50};
+\draw[grid,line width=.45pt] (15.455,.28) -- (15.455,-4.218);
+\node[text=muted,font=\footnotesize] at (15.4550,-4.4880) {75};
+\draw[grid,line width=.45pt] (16.85,.28) -- (16.85,-4.218);
+\node[text=muted,font=\footnotesize] at (16.8500,-4.4880) {100};
+\fill[slate] (11.27,-0.155) rectangle (16.85,0.155);
+\node[anchor=west,inner sep=0pt,text=ink] at (16.9700,-0.0000) {100.0};
+\fill[slate] (11.27,-0.915) rectangle (15.978124999999999,-0.605);
+\node[anchor=west,inner sep=0pt,text=ink] at (16.0981,-0.7600) {84.4};
+\fill[blue] (11.27,-1.675) rectangle (16.85,-1.365);
+\node[anchor=west,inner sep=0pt,text=ink] at (16.9700,-1.5200) {100.0};
+\fill[blue] (11.27,-2.435) rectangle (16.85,-2.1250000000000004);
+\node[anchor=west,inner sep=0pt,text=ink] at (16.9700,-2.2800) {100.0};
+\fill[berry] (11.27,-3.195) rectangle (16.85,-2.8850000000000002);
+\node[anchor=west,inner sep=0pt,text=berry] at (16.9700,-3.0400) {\textbf{100.0}};
+\fill[muted] (11.27,-3.9549999999999996) rectangle (16.85,-3.645);
+\node[anchor=west,inner sep=0pt,text=ink] at (16.9700,-3.8000) {100.0};
+\end{tikzpicture}
+\end{document}

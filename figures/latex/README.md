@@ -4,6 +4,10 @@
 
 | 實驗 | 來源 | 圖檔 |
 |---|---|---|
+| V4 端到端與首 token | [v4/speed.csv](../../evidence/v4/speed.csv) | [TeX](v4-speed.tex) · [PDF](v4-speed.pdf) · [PNG](../v4-speed.png) |
+| V4 品質 | [v4/quality.csv](../../evidence/v4/quality.csv) | [TeX](v4-quality.tex) · [PDF](v4-quality.pdf) · [PNG](../v4-quality.png) |
+| V4 配對區間 | [v4/paired.csv](../../evidence/v4/paired.csv) | [TeX](v4-deltas.tex) · [PDF](v4-deltas.pdf) · [PNG](../v4-deltas.png) |
+| V4 KV 與解碼 | [v4/speed.csv](../../evidence/v4/speed.csv) | [TeX](v4-memory.tex) · [PDF](v4-memory.pdf) · [PNG](../v4-memory.png) |
 | V3 主實驗 | [v3/speed.csv](../../evidence/v3/speed.csv) | [TeX](measured-v3.tex) · [PDF](measured-v3.pdf) · [PNG](../measured-v3.png) |
 | 幾何消融 | [v3/dimension.csv](../../evidence/v3/dimension.csv) | [TeX](geometry.tex) · [PDF](geometry.pdf) · [PNG](../geometry.png) |
 | Direct 診斷 | [direct-probes.json](../../evidence/direct-probes.json) | [TeX](diagnostics.tex) · [PDF](diagnostics.pdf) · [PNG](../diagnostics.png) |
@@ -21,3 +25,5 @@ python tools/paper.py
 ```
 
 [架構主圖](../main.drawio) 由 draw.io 編輯。安裝 draw.io Desktop 後執行 `./tools/export.sh` 重新匯出 SVG 和 PDF。主圖的構圖參考[LoRA 圖 1](https://arxiv.org/pdf/2106.09685#page=1) 對主路徑與分支的呈現方式。
+
+新版架構圖的分區設計參考 [PagedAttention 圖 4](https://arxiv.org/pdf/2309.06180#page=5)。圖中為本專案的實作與獨立消融，未使用該論文的效能數字。

@@ -1,0 +1,55 @@
+% Generated from evidence/*.csv by tools/paper.py. No external data needed.
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\definecolor{ink}{HTML}{172B45}
+\definecolor{muted}{HTML}{52677E}
+\definecolor{grid}{HTML}{DEE5EE}
+\definecolor{blue}{HTML}{22568B}
+\definecolor{berry}{HTML}{00786E}
+\definecolor{ochre}{HTML}{AA5912}
+\definecolor{slate}{HTML}{7491AF}
+\definecolor{tint}{HTML}{E1F4F0}
+\begin{document}
+\begin{tikzpicture}[text=ink,font=\small]
+\node[anchor=west,inner sep=0pt,font=\large] at (0.0000,0.9000) {\textcolor{berry}{\textbf{(a)}}\quad\textbf{Equal capacity}};
+\draw[grid] (3.2,.35)--(3.2,-1.9700000000000002);
+\node[text=muted] at (3.2000,-2.2900) {$-2$};
+\draw[grid] (4.248,.35)--(4.248,-1.9700000000000002);
+\node[text=muted] at (4.2480,-2.2900) {$-1$};
+\draw[muted,dashed] (5.296,.35)--(5.296,-1.9700000000000002);
+\node[text=muted] at (5.2960,-2.2900) {$0$};
+\draw[grid] (6.344,.35)--(6.344,-1.9700000000000002);
+\node[text=muted] at (6.3440,-2.2900) {$1$};
+\draw[grid] (7.392,.35)--(7.392,-1.9700000000000002);
+\node[text=muted] at (7.3920,-2.2900) {$2$};
+\draw[grid] (8.440000000000001,.35)--(8.440000000000001,-1.9700000000000002);
+\node[text=muted] at (8.4400,-2.2900) {$3$};
+\node[anchor=west,inner sep=0pt] at (0.0000,0.0000) {V3};
+\draw[berry,thick,|-|] (3.3484276533455124,0.0)--(8.182688630562275,0.0);\fill[berry] (5.626456741619855,0.0) circle (2.7pt);
+\node[anchor=west,inner sep=0pt] at (0.0000,-0.7900) {ONCE};
+\draw[berry,thick,|-|] (4.4424737816917474,-0.79)--(5.872424656022573,-0.79);\fill[berry] (5.194323202156462,-0.79) circle (2.7pt);
+\node[anchor=west,inner sep=0pt] at (0.0000,-1.5800) {V4};
+\draw[berry,thick,|-|] (4.442605956589338,-1.58)--(5.629790035312995,-1.58);\fill[berry] (5.039837919668295,-1.58) circle (2.7pt);
+\node[anchor=west,inner sep=0pt,font=\large] at (9.5000,0.9000) {\textcolor{berry}{\textbf{(b)}}\quad\textbf{Larger caches}};
+\draw[muted,dashed] (12.7,.35)--(12.7,-1.9700000000000002);
+\node[text=muted] at (12.7000,-2.2900) {$0$};
+\draw[grid] (13.748,.35)--(13.748,-1.9700000000000002);
+\node[text=muted] at (13.7480,-2.2900) {$10$};
+\draw[grid] (14.796,.35)--(14.796,-1.9700000000000002);
+\node[text=muted] at (14.7960,-2.2900) {$20$};
+\draw[grid] (15.844,.35)--(15.844,-1.9700000000000002);
+\node[text=muted] at (15.8440,-2.2900) {$30$};
+\draw[grid] (16.892,.35)--(16.892,-1.9700000000000002);
+\node[text=muted] at (16.8920,-2.2900) {$40$};
+\draw[grid] (17.939999999999998,.35)--(17.939999999999998,-1.9700000000000002);
+\node[text=muted] at (17.9400,-2.2900) {$50$};
+\node[anchor=west,inner sep=0pt] at (9.5000,0.0000) {Full Triton};
+\draw[blue,thick,|-|] (13.884706625027064,0.0)--(17.75781930781697,0.0);\fill[blue] (15.33463805933352,0.0) circle (2.7pt);
+\node[anchor=west,inner sep=0pt] at (9.5000,-0.7900) {Full SDPA};
+\draw[blue,thick,|-|] (13.956706370889732,-0.79)--(17.724274314965292,-0.79);\fill[blue] (15.395831604336854,-0.79) circle (2.7pt);
+\node[anchor=west,inner sep=0pt] at (9.5000,-1.5800) {Half};
+\draw[blue,thick,|-|] (13.48582151157745,-1.58)--(15.199440023597052,-1.58);\fill[blue] (14.187155015094321,-1.58) circle (2.7pt);
+\node[] at (9.0000,-3.1200) {Direct minus control $\cdot$ KL in units of $10^{-3}$ $\cdot$ paired 95\% intervals $\cdot$ lower is better};
+\end{tikzpicture}
+\end{document}

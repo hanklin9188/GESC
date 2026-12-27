@@ -1,0 +1,20 @@
+metric,value,rule,passed
+robust KL,0.026489069414955956,<=0.002,False
+robust PPL change (%),1.6939074321672039,<=0.5,False
+lost retrieval upper95,0.04572970233076244,<=0.05,True
+128 B1 throughput / biased,1.3383901413484733,>=1,True
+128 B1 throughput / v3,1.9092051731593211,>=0.95,True
+128 B1 throughput / v4,0.9917115052001078,>=0.95,True
+512 B1 throughput / biased,1.4581739371031952,>=1,True
+512 B1 throughput / v3,1.2734892478791284,>=0.95,True
+512 B1 throughput / v4,0.9878875878256109,>=0.95,True
+128 B8 throughput / biased,1.1193277506921775,>=1,True
+128 B8 throughput / v3,3.222961193471027,>=0.95,True
+128 B8 throughput / v4,0.977314561066623,>=0.95,True
+512 B8 throughput / biased,,>=1,False
+512 B8 throughput / v3,2.193597865708079,>=0.95,True
+512 B8 throughput / v4,0.9899586351550181,>=0.95,True
+128 B1 TTFT / v3,0.2488673892898801,<=1.0,True
+512 B1 TTFT / v3,0.24910525749083381,<=1.0,True
+128 B8 TTFT / v3,0.2522754317795151,<=1.0,True
+512 B8 TTFT / v3,0.2514958443856227,<=1.0,True
