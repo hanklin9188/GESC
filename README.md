@@ -1,12 +1,14 @@
-# GESC
+# KVQuota
 
-**先讓整段提示完成注意力計算，再縮小解碼要讀的 KV Cache。** GESC 研究在固定 GPU 記憶體下，哪些歷史位置值得留下，以及選擇它們的時間能否從更快的解碼中賺回來。
+<sub>原名 GESC</sub>
+
+**先讓整段提示完成注意力計算，再縮小解碼要讀的 KV Cache。** KVQuota 研究在固定 GPU 記憶體下，哪些歷史位置值得留下，以及選擇它們的時間能否從更快的解碼中賺回來。
 
 Llama 3.2-3B · RTX 4080 SUPER 16 GB · BF16 · 8,064 token prompt · CUDA Graph
 
 ![上方為逐層完整注意力、兩組候選與靜態解碼頁面，下方為待驗證的跨層配置](figures/main.svg)
 
-[編輯 draw.io](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fhanklin9188%2FGESC%2Fmain%2Ffigures%2Fmain.drawio) · [向量 PDF](figures/main.pdf) · [LaTeX 圖集](figures/latex/) · [V4 數據](evidence/v4/) · [V5 推導與實驗](docs/v5.md)
+[編輯 draw.io](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fhanklin9188%2FKVQuota%2Fmain%2Ffigures%2Fmain.drawio) · [向量 PDF](figures/main.pdf) · [LaTeX 圖集](figures/latex/) · [V4 數據](evidence/v4/) · [V5 推導與實驗](docs/v5.md)
 
 **圖上方是實測的 V4 系列，下方是待驗證的 V5。** 色塊與向量示意選擇規則，並未按真實比例縮放。以下數據全部來自 V4。
 
@@ -52,7 +54,7 @@ Direct 在十選一單數字檢索得到 **64/64**，V3 為 54/64，Once 也達 
 
 ## 重現
 
-依 [輸入與環境](docs/v4.md) 準備模型和 V3 快照。兩個專案相鄰時，在本目錄執行以下指令。
+依 [輸入與環境](docs/v4.md) 準備模型和 V3 快照。與 [SpanFuse](https://github.com/hanklin9188/SpanFuse) 相鄰安裝時，在本目錄執行以下指令。
 
 ```bash
 ./both-v5.sh full

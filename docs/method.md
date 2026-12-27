@@ -25,7 +25,7 @@
 | iso、finite、uniform | 消除各向異性、有限視界失配、等層配額 |
 | pre、post、random | 純旋轉前或後鍵、隨機固定主軸順序 |
 | naive、global、posthoc | 取消盒限制、單一全域排序、完整 Prefill 後才壓縮 |
-| int8、fp8 | 8× GESC 加逐列對稱 INT8 或 E4M3，Decode 每步解包 |
+| int8、fp8 | 8× KVQuota 加逐列對稱 INT8 或 E4M3，Decode 每步解包 |
 | snap-ref、pyramid-ref | 尾窗注意力投票加平滑，等配額或逐層遞減 |
 | merge-ref | 相鄰餘弦距離切分及等權合併 |
 | kivi2-ref、kivi4-ref | K 沿 token、V 沿通道做 32 元素非對稱分組，實際位元打包。保留完整 Prefill，Decode 才用量化 KV |

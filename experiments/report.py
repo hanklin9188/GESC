@@ -84,9 +84,9 @@ def main(out):
     figs = out / "figures"
     figs.mkdir(exist_ok=True)
     content = [
-        """<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>GESC | Research report</title><style>
+        """<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>KVQuota | Research report</title><style>
     body{font:16px/1.65 system-ui,sans-serif;max-width:1150px;padding:3vw;margin:auto;color:#142f48}h1{font-size:36px;letter-spacing:-1px}h2{border-top:3px solid #097b72;padding-top:18px}a{color:#06766b}img{width:100%}figure{margin:26px 0}figcaption,small{color:#52687b}.scroll{overflow:auto;max-height:480px}td,th{font-size:13px;padding:7px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid #e7eef4;font-variant-numeric:tabular-nums}th{position:sticky;top:0;background:#eff5f7}table{width:100%;border-collapse:collapse}aside{padding:16px;background:#eef6f5}summary{cursor:pointer;margin:16px 0}pre{white-space:pre-wrap}</style>
-    <small>GESC &nbsp; / &nbsp; RESEARCH NOTEBOOK</small><h1>KV 壓縮的品質、延遲與容量</h1>"""
+    <small>KVQuota &nbsp; / &nbsp; RESEARCH NOTEBOOK</small><h1>KV 壓縮的品質、延遲與容量</h1>"""
     ]
 
     def add(s):
@@ -105,7 +105,7 @@ def main(out):
     from scripts.architecture import draw
 
     draw(figs / "architecture.svg")
-    add('<img src="figures/architecture.svg" alt="GESC compression architecture">')
+    add('<img src="figures/architecture.svg" alt="KVQuota compression architecture">')
     missing = set(cfg["tasks"]) - set(r["task"] for r in raw)
     add(
         "<aside>目前無有效結果的任務　"
@@ -295,7 +295,7 @@ def main(out):
                 figsave(
                     fig,
                     f"ablation-{n}",
-                    f"{n} tokens · Batch 1。綠色為 GESC，藍色為 Triton，橙色為額外的開頭保留對照。"
+                    f"{n} tokens · Batch 1。綠色為 KVQuota，藍色為 Triton，橙色為額外的開頭保留對照。"
                     + (f" PPL 取自 {task}。" if ppl else ""),
                 )
             sys1 = {label(r): r for r in system if r["length"] == n and r["batch"] == 1}

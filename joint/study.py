@@ -65,7 +65,7 @@ def shortlist():
     if read(gesc / "inputs-8064.json")[:8] != [
         v[i : i + 8192] for i in range(0, 65536, 8192)
     ]:
-        raise ValueError("GESC validation inputs mismatch")
+        raise ValueError("KVQuota validation inputs mismatch")
     candidates = {}
     for path in sorted((gesc / "raw").glob("quality-8064-*.json")):
         a = read(path)
@@ -83,7 +83,7 @@ def shortlist():
             tps=median(x["tps"] for x in r["rows"] if not x["cold"]),
         )
     if not candidates:
-        raise RuntimeError("No valid GESC CUDA graph candidates")
+        raise RuntimeError("No valid KVQuota CUDA graph candidates")
     safe = min(candidates, key=lambda k: (candidates[k]["kl"], -candidates[k]["hits"]))
     fast = max(candidates, key=lambda k: candidates[k]["tps"])
     cuts = {k: candidates[k]["cache"] for k in (safe, fast)}

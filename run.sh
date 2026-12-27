@@ -37,7 +37,7 @@ mv "build/exact.$$.so" build/exact.so
 if [[ "$mode" == verify ]];then exit 0;fi
 "$PLOT_PY" -c "import matplotlib, numpy"
 exec 8>"/tmp/gesc-$UID.lock"
-flock -n 8 || { echo 'GPU in use by GESC'; exit 1; }
+flock -n 8 || { echo 'GPU in use by KVQuota'; exit 1; }
 if [[ -f "$root/../URTC/artifacts/.llama-suite.lock" ]];then
   exec 7>"$root/../URTC/artifacts/.llama-suite.lock"
   flock -n 7 || { echo 'KVPareto running'; exit 1; }

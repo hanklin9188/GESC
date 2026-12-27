@@ -1,6 +1,6 @@
-# GESC v2 實作與評估
+# KVQuota v2 實作與評估
 
-依 [research.md](research.md) 進行第一階段研究。在 ~/projects/GESC 執行 ./run.sh all。依賴既有 nanovllm Conda 環境的 PyTorch、Triton、FlashAttention、Transformers、PyArrow，以及 base 的 Matplotlib。C++17 與 OpenMP 由 g++ 編譯。PY、PLOT_PY、NANO_PATH 和 KVPARETO_ROOT 可改成本機路徑。資料取本機 WikiText-2 raw test Arrow，亦可用 data/wikitext.jsonl。附錄重跑記錄實際 NumPy 版本，權重以 SHA-256 指紋辨識。
+依 [research.md](research.md) 進行第一階段研究。在 ~/projects/KVQuota 執行 ./run.sh all。依賴既有 nanovllm Conda 環境的 PyTorch、Triton、FlashAttention、Transformers、PyArrow，以及 base 的 Matplotlib。C++17 與 OpenMP 由 g++ 編譯。PY、PLOT_PY、NANO_PATH 和 KVPARETO_ROOT 可改成本機路徑。資料取本機 WikiText-2 raw test Arrow，亦可用 data/wikitext.jsonl。附錄重跑記錄實際 NumPy 版本，權重以 SHA-256 指紋辨識。
 
 ## 實作對照
 

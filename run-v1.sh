@@ -22,7 +22,7 @@ if [[ "$mode" != smoke ]]; then
     flock -n 8 || { echo "KVPareto is using the GPU"; exit 1; }
   fi
   exec 7>/tmp/gesc-"$UID".lock
-  flock -n 7 || { echo "Another GESC run is active"; exit 1; }
+  flock -n 7 || { echo "Another KVQuota run is active"; exit 1; }
   "$PY" -m unittest tests.test_gpu tests.flex
   if [[ ! -f "$out/profile.json" || "${GESC_PROFILE:-}" == 1 ]]; then "$PY" -m scripts.profile "$out"; fi
 fi

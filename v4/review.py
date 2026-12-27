@@ -12,7 +12,7 @@ def gather(mode, peer, failed):
         '<meta charset="utf-8"><title>Compression studies</title><style>body{font:17px system-ui;color:#16334a;max-width:1120px;margin:5% auto}img{width:100%}a{color:#057672}li{margin:7px}</style>',
         f"<h1>Compression studies · {mode}</h1>",
     ]
-    for name, root in [("PairPrompt", Path(peer)), ("GESC", here)]:
+    for name, root in [("SpanFuse", Path(peer)), ("KVQuota", here)]:
         src = root / "results" / "v4" / mode
         body.append(f"<h2>{name}</h2>")
         if name in failed or not (src / "index.html").exists():

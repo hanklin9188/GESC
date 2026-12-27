@@ -1,4 +1,4 @@
-# GESC｜以 Attention 合併誤差控制階層式 KV Cache 壓縮
+# KVQuota｜以 Attention 合併誤差控制階層式 KV Cache 壓縮
 
 **Budgeted Hierarchical KV Compression with Additive Attention Error Bounds**
 
@@ -6,7 +6,7 @@
 
 > **核心問題**　在只能留下 $M$ 個 KV 的限制下，哪一次合併最值得避免？本文從一次合併對 Softmax 分子與分母的影響出發，推導可以累加的誤差上界，再用同一個上界決定樹的切分。每多給一個 KV 槽位，都能量化它在候選樹中可能節省的誤差成本。
 
-GESC 沿用為專案代號。原名中的 Gibbs-Exact 容易讓讀者誤解壓縮輸出與原始 Attention 完全相同。TreeKV 已是 IJCAI 2025 論文名稱，本文採描述性標題。這份文件定義一個可驗證的研究版本，保留原始構想中的固定預算、免訓練、免外部校準與串流目標。
+KVQuota 沿用為專案代號。原名中的 Gibbs-Exact 容易讓讀者誤解壓縮輸出與原始 Attention 完全相同。TreeKV 已是 IJCAI 2025 論文名稱，本文採描述性標題。這份文件定義一個可驗證的研究版本，保留原始構想中的固定預算、免訓練、免外部校準與串流目標。
 
 **證據狀態**　已完成代數推導、NumPy 參考驗證與小樹枚舉。尚未完成真實模型的品質測量、CUDA/Triton 核心、跨請求 CUDA Graph 或吞吐量測試。文中容量算例、實驗門檻和測量結果分別標明。
 
@@ -520,7 +520,7 @@ def decode_reference(q, K, V, log_count, valid):
 
 **E5，樹拓撲與不可逆性。** 比較相鄰時間樹、位移半個 Tile 的樹、局部相似 Key 配對樹。固定評分函數、保護區與槽位，將排序和重排時間計入。比較一次性與 2、4、8 輪串流，分開測量固定原始 QKV 的重播誤差及真實模型軌跡。追蹤早期證據是否在第一次壓縮後永久流失。
 
-**E6，系統與任務結果。** 先驗證 BF16 full、只保留近期視窗、等長平均加 log-count、同候選樹的 Key 距離法、本文精確與快速版本。加入可重現的強基線，如 SnapKV、合併式方法、RefineKV 和現有 KVPareto。原始 GESC 若只重建部分公式，應標 `GESC-local proxy`。INT8/FP8 與 token merging 使用相同實際 bytes 的對照，另列同 token 數比較。不可用過去不同批次的數據直接計算勝幅。
+**E6，系統與任務結果。** 先驗證 BF16 full、只保留近期視窗、等長平均加 log-count、同候選樹的 Key 距離法、本文精確與快速版本。加入可重現的強基線，如 SnapKV、合併式方法、RefineKV 和現有 KVPareto。原始 KVQuota 若只重建部分公式，應標 `KVQuota-local proxy`。INT8/FP8 與 token merging 使用相同實際 bytes 的對照，另列同 token 數比較。不可用過去不同批次的數據直接計算勝幅。
 
 ### 11.2 建議執行矩陣
 
@@ -604,7 +604,7 @@ retrieval_correct,prefill_ms,compress_ms,ttft_ms,decode_ms,recompact_ms,status
 | 12 輪對偶搜尋加修復高於最佳成本 | 125 / 1,720（7.27%） |
 | 對偶下界超過最佳成本或修復切分不合法 | 0 |
 
-在這批合成案例，次最佳案例數減少 235，比例下降 13.66 個百分點。案例包含相同樹上的不同預算與大量退化平手，不能當作獨立隨機樣本或模型品質勝率。這項比較只回答「求解器多常錯過上界最小值」。它沒有測量模型 PPL、實際 Attention 改善幅度、TTFT、GPU 吞吐量或相對舊版 GESC 的勝幅。
+在這批合成案例，次最佳案例數減少 235，比例下降 13.66 個百分點。案例包含相同樹上的不同預算與大量退化平手，不能當作獨立隨機樣本或模型品質勝率。這項比較只回答「求解器多常錯過上界最小值」。它沒有測量模型 PPL、實際 Attention 改善幅度、TTFT、GPU 吞吐量或相對舊版 KVQuota 的勝幅。
 
 ## 附錄 A　單檔可執行驗證器
 

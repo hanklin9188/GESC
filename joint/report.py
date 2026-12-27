@@ -13,7 +13,7 @@ labels = {
     "bf16": "BF16 CUDA Graph",
     "qc7": "QC7",
     "winner": "URTC selected",
-    "combined": "URTC + GESC",
+    "combined": "URTC + KVQuota",
     "vllm": "vLLM BF16",
     "vllm-kv": "vLLM KV FP8",
     "vllm-w": "vLLM W FP8",
@@ -23,7 +23,7 @@ labels = {
     "trt": "TensorRT-LLM",
     "control": "Matched BF16",
     "weights": "Weights only",
-    "gesc": "GESC only",
+    "gesc": "KVQuota only",
 }
 arms = ["control", "weights", "gesc", "combined"]
 colors = [
@@ -206,11 +206,11 @@ def main():
         ],
         "ablation.svg",
     )
-    page = """<!doctype html><meta charset=utf-8><title>Llama 3.2-3B | Joint study</title><style>body{font:15px/1.6 system-ui;color:#20334e;max-width:1200px;margin:3em auto;padding:0 24px}img{width:100%}table{width:100%;font:13px system-ui;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:8px;text-align:right;border-bottom:1px solid #dae3e8}tr.j{background:#e0f6ef}td:first-child{text-align:left}a{color:#00776a}</style><h1>Llama 3.2-3B · URTC × GESC</h1>"""
-    page += f"""<p>共完成 {sum(r["status"] == "ok" for r in rows)} / {len(rows)} 組固定批次測量。空白表示無測值。<a href="comparison.csv">CSV</a> · <a href="comparison.json">JSON</a> · <a href="{root}/review/index.html">URTC</a> · <a href="{gesc}/index.html">GESC</a></p>
+    page = """<!doctype html><meta charset=utf-8><title>Llama 3.2-3B | Joint study</title><style>body{font:15px/1.6 system-ui;color:#20334e;max-width:1200px;margin:3em auto;padding:0 24px}img{width:100%}table{width:100%;font:13px system-ui;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:8px;text-align:right;border-bottom:1px solid #dae3e8}tr.j{background:#e0f6ef}td:first-child{text-align:left}a{color:#00776a}</style><h1>Llama 3.2-3B · URTC × KVQuota</h1>"""
+    page += f"""<p>共完成 {sum(r["status"] == "ok" for r in rows)} / {len(rows)} 組固定批次測量。空白表示無測值。<a href="comparison.csv">CSV</a> · <a href="comparison.json">JSON</a> · <a href="{root}/review/index.html">URTC</a> · <a href="{gesc}/index.html">KVQuota</a></p>
     <p>WikiText-2 test · 8,064 → 128 · greedy · 2 次暖機、5 次中位數。吞吐含預填充與壓縮。峰值為每 20 ms 取樣的整卡最大值。開源框架使用第一階段同輸入實測，品質僅 B1。</p>
     <h2>系統比較</h2><img src="systems.svg"><h2>共用後端消融</h2><img src="ablation.svg">
-    <p>整合版沿用逐層權重策略，GESC 接管 KV。品質使用 8 段各 128 個目標 token。通過需穩健 ΔPPL ≤ 0.5%、KL ≤ 0.002、BF16 命中損失 ≤ 5%。驗證另限配置峰值 16,000 MiB 與首 token 10 秒。僅評估標準長度。</p>"""
+    <p>整合版沿用逐層權重策略，KVQuota 接管 KV。品質使用 8 段各 128 個目標 token。通過需穩健 ΔPPL ≤ 0.5%、KL ≤ 0.002、BF16 命中損失 ≤ 5%。驗證另限配置峰值 16,000 MiB 與首 token 10 秒。僅評估標準長度。</p>"""
     for b in batches:
         page += f"<h2>Batch {b}</h2>"
         p = out / f"choice-{b}.json"

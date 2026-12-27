@@ -97,9 +97,9 @@ def main(out):
     figs = out / "figures"
     figs.mkdir(exist_ok=True)
     body = [
-        """<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>GESC • Hierarchical KV</title>
+        """<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>KVQuota • Hierarchical KV</title>
     <style>body{max-width:1140px;margin:auto;padding:4vw;font:16px/1.65 system-ui;color:#143249}small{color:#147469;font-weight:700;letter-spacing:.13em}h1{line-height:1.25}h2{border-top:2px solid #148777;padding-top:18px;margin-top:38px}a{color:#0a726b}.scroll{overflow:auto;max-height:390px}table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;width:100%}td,th{padding:7px;text-align:right;border-bottom:1px solid #dae3e9}th{background:#eff6f7;position:sticky;top:0}img{width:100%}aside{padding:14px;background:#edf6f6}summary{cursor:pointer}figure{margin:22px 0}</style>
-    <small>GESC　/　ADDITIVE ATTENTION ERROR BOUNDS</small><h1>固定 KV 預算下，哪些合併最值得避免？</h1>"""
+    <small>KVQuota　/　ADDITIVE ATTENTION ERROR BOUNDS</small><h1>固定 KV 預算下，哪些合併最值得避免？</h1>"""
     ]
     add = body.append
     records = defaultdict(list)

@@ -2,8 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 p=${PAIR_ROOT:-../soft-prompt-compression}
+if [[ ! -x "$p/v5.sh" && -x ../SpanFuse/v5.sh ]]; then p=../SpanFuse; fi
 if [[ ! -x "$p/v5.sh" && -x ../PairPrompt/v5.sh ]]; then p=../PairPrompt; fi
-[[ -x "$p/v5.sh" ]] || { echo "Set PAIR_ROOT to PairPrompt";exit 2; }
+[[ -x "$p/v5.sh" ]] || { echo "Set PAIR_ROOT to SpanFuse";exit 2; }
 p=$(realpath "$p")
 mode=${1:-full}
 [[ $mode == quick || $mode == full ]] || exit 2
@@ -22,7 +23,7 @@ for dir in "$p" "$root"; do
   timeout -k 10 "$left" "$dir/v5.sh" "$mode" "${2:-}" || failure=1
 done
 if [[ ${2:-} == verify ]];then exit "$failure";fi
-for pair in "PairPrompt:$p" "GESC:$root"; do
+for pair in "SpanFuse:$p" "KVQuota:$root"; do
   name=${pair%%:*}
   dir=${pair#*:}
   src="$dir/results/v5/$mode"
@@ -38,7 +39,7 @@ status="Finished"
 if ((failure)); then status="Interrupted or failed. Partial records only. Inspect run.log and rerun.";fi
 {
   echo "<meta charset=utf-8><style>body{font:16px system-ui;margin:4%}iframe{width:100%;height:850px;border:0}</style><h1>V5 / $mode</h1><p>$status · $((SECONDS-start)) seconds</p>"
-  for name in PairPrompt GESC; do
+  for name in SpanFuse KVQuota; do
     echo "<a href='$name/index.html'>$name</a><iframe src='$name/index.html'></iframe>"
   done
 } >"$out/index.html"

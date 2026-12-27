@@ -1,4 +1,4 @@
-# GESC: Gibbs-Exact Space-Filling Compaction for 100% Data-Free, Hardware-Locked KV Cache Compression
+# KVQuota: Gibbs-Exact Space-Filling Compaction for 100% Data-Free, Hardware-Locked KV Cache Compression
 
 > **定位**：頂會等級（ICLR / ICML / NeurIPS / MLSys）理論與系統協同設計（Theory-Systems Co-Design）完整研究規格書\
 > **核心理念**：將長脈絡 KV Cache 壓縮收斂為單一第一性原理——**吉布斯測度粗粒化（Gibbs Measure Coarsening）**，僅以\*\*三根嚴格正交的支柱（度量、閉包、切分）\*\*實現 100% 免訓練、免外部校準、無視界依賴（支援多輪增量串流）、絕對零空桶、零 H100/A100 SRAM 溢寫，且 100% 相容跨請求 CUDA Graph Replay。
@@ -9,7 +9,7 @@
 
 大語言模型（LLM）在 16K–128K 長脈絡與多輪對話推論中，同時面臨 Prefill 階段 $O(T^2)$ 延遲與峰值顯存牆，以及 Decode 階段的 HBM 頻寬瓶頸。現有免訓練 KV Cache 壓縮方法普遍陷入三大結構性死結：**（1）幾何與架構失配**，忽略現代 Grouped-Query Attention（GQA）的群組頭間度量衝突、依賴未知未來總長 $T$ 導致多輪串流漂移，或使用退火二次 Cumulant 偏置而在高方差桶引爆 Softmax；**（2）RoPE 幾何兩難與針稀釋**，雜湊 Post-RoPE Key 遭高頻相位撕裂、雜湊 Pre-RoPE Key 則破壞長距位置順序，且純 Key 合併會稀釋大海撈針（Needle-in-a-Haystack）的 Value；**（3）GPU 微架構脫節**，全域排序或優先佇列（Heap）遠超 H100（`228 KB`）/ A100（`164 KB`）單 SM 的 Shared Memory 上限，迫使系統退回高開銷 HBM 搬移，而動態層間長度則直接破壞 CUDA Graph Replay。
 
-為徹底打破拼裝式啟發法，我們提出 **GESC（Gibbs-Exact Space-Filling Compaction）**。GESC 將 Self-Attention 視為對經驗 KV 測度 $\mu = \sum_{t=1}^T \delta_{(k_t, v_t)}$ 求吉布斯期望，並將其串流投影至嚴格固定形狀 $M_l$ 的粗粒化吉布斯測度 $\tilde{\mu} = \sum_{m=1}^{M_l} e^{\beta_{m, r}} \delta_{(\tilde{k}_m, \tilde{v}_m)}$。整套框架乾淨地收斂為三根無冗餘支柱：
+為徹底打破拼裝式啟發法，我們提出 **KVQuota（Gibbs-Exact Space-Filling Compaction）**。KVQuota 將 Self-Attention 視為對經驗 KV 測度 $\mu = \sum_{t=1}^T \delta_{(k_t, v_t)}$ 求吉布斯期望，並將其串流投影至嚴格固定形狀 $M_l$ 的粗粒化吉布斯測度 $\tilde{\mu} = \sum_{m=1}^{M_l} e^{\beta_{m, r}} \delta_{(\tilde{k}_m, \tilde{v}_m)}$。整套框架乾淨地收斂為三根無冗餘支柱：
 
 1. **度量層（Horizon-Free Causal Laplace Spin-2 Metric）**：利用 $SO(2)$ 的 Spin-2 旋轉表示與因果指數衰減特徵函數 $\varphi_{\text{causal}}(2\omega_j) = (1 - i 2\omega_j \tau_0)^{-1}$，直接從凍結權重 $W_{Q,r}$ 閉式導出**嚴格半正定且獨立於總長 $T$** 的 $2\times 2$ 區塊度量 $\tilde{G}_r$，於模型載入期一次性鎖定各層靜態配額 $M_l$（100% 前向因果與跨請求 CUDA Graph 相容）。
 2. **閉包層（Zero-Drift Streaming Closure & Quenched Free Energy）**：維護四元充分統計量 $(\tilde{k}_m, \tilde{v}_m, n_m, \{E_{m,r}\}_{r=1}^g)$，在多塊串流與多輪對話中達成 **100% 精確代數閉包**；以淬火自由能上界 $\beta_{m,r} = \log n_m + \log\cosh(\sigma_{m,r})$ 根絕高方差 Softmax 爆炸，並以逐 Q-Head 純量無縫支援 GQA 與 1-line `flex_attention`。
@@ -55,7 +55,7 @@ $$
 
 ## 3. 統一三支柱架構與硬體鎖死資料流（Architecture & SRAM Dataflow）
 
-GESC 徹底移除 Rényi-2 熵、視窗級 Zador 注水、線上貝氏超參數 $\eta$ 與跨層硬抄，將全系統收斂為三個嚴格正交的元件：
+KVQuota 徹底移除 Rényi-2 熵、視窗級 Zador 注水、線上貝氏超參數 $\eta$ 與跨層硬抄，將全系統收斂為三個嚴格正交的元件：
 
 ```text
 [模型載入期 — 一次性閉式計算 (< 1 ms, 100% Data-Free, 獨立於長度 T)]
@@ -236,7 +236,7 @@ $$
      def gesc_score_mod(score, b, h, q_idx, kv_idx):
          return score + beta[b, h, kv_idx]
      ```
-   * **完全正交可疊加**：可直接對 $(\tilde{K}, \tilde{V})$ 套用標準 INT8 / FP8 量化（`8x GESC + INT8 = 16x HBM 壓縮`），並與 vLLM Prefix Caching、PagedAttention、Continuous Batching 無縫整合。
+   * **完全正交可疊加**：可直接對 $(\tilde{K}, \tilde{V})$ 套用標準 INT8 / FP8 量化（`8x KVQuota + INT8 = 16x HBM 壓縮`），並與 vLLM Prefix Caching、PagedAttention、Continuous Batching 無縫整合。
 
 ---
 
@@ -256,7 +256,7 @@ $$
    * **多輪串流零漂移**：在 5 輪增量至 64K 的對話中，對比依賴 $T$ 的有限視界度量與無視界因果拉普拉斯 $\tilde{G}_r$ 的 KL 漂移曲線。
    * **頻帶混合鍵**：在 64K RULER Variable Tracking 上對比純 Post-RoPE、純 Pre-RoPE 與頻帶協同混合鍵 $z_t$。
 2. **實驗二（8× 與 16× 主品質表與帕累托前緣）**：
-   * 在 LongBench、64K RULER 與 128K 多輪對話上全面對決 SnapKV、PyramidKV、KVMerger、KIVI 與 MANTA，繪製 `Accuracy vs. Decode tok/s` 帕累托前緣（含 `8x GESC + INT8` 的 16× 記憶體對照）。
+   * 在 LongBench、64K RULER 與 128K 多輪對話上全面對決 SnapKV、PyramidKV、KVMerger、KIVI 與 MANTA，繪製 `Accuracy vs. Decode tok/s` 帕累托前緣（含 `8x KVQuota + INT8` 的 16× 記憶體對照）。
 3. **實驗三（真實 GPU 微架構與端到端加速實測）**：
    * 使用 Nsight Compute / Triton Profiler 驗證 `136 KB` SRAM Tile 的 `0%` HBM 溢寫率與 `< 0.8%` 壓縮稅；對照全域排序（`8%–14%` 稅）與非串流 Post-Prefill（TTFT 無加速、Peak HBM 未減）。
    * 實測 16K / 64K 真實 TTFT（預估加速 `1.85×–4.55×`）、Peak HBM（降 `5×–8×`）與 100% 跨請求 CUDA Graph Decode 吞吐（`3.2×–5.4×`）。
@@ -281,5 +281,5 @@ $$
 
 ## 7. 已知邊界與未來展望（Limitations & Future Work）
 
-* **白盒推論前提**：GESC 直接操作 KV Cache 與 Attention Logit，適用於自架開源模型推論引擎，不適用於黑盒 API。
+* **白盒推論前提**：KVQuota 直接操作 KV Cache 與 Attention Logit，適用於自架開源模型推論引擎，不適用於黑盒 API。
 * **極端異質多模態延伸**：目前因果拉普拉斯度量針對 1D 文字 RoPE 設計；未來可將 Spin-2 特徵函數推廣至 2D / 3D M-RoPE（視覺與影片 LLM），以相同的三支柱框架壓縮超長影片 Token。

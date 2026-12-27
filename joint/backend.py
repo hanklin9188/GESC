@@ -1,4 +1,4 @@
-"""Llama fused projections and phase-dependent URTC weights on GESC pages."""
+"""Llama fused projections and phase-dependent URTC weights on KVQuota pages."""
 
 import math
 from types import SimpleNamespace
