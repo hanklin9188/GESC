@@ -1,4 +1,4 @@
-# KVQuota
+# KVQuota — Key-Value Cache Quotas for Attention-Aware Decoding
 
 <sub>Formerly GESC</sub>
 
